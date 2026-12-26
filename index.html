@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đấu Trường Trắc Nghiệm — Nhập Môn Công Nghệ Số & Ứng Dụng AI (DUT)</title>
+  <!-- Optional Google Fonts with graceful system fallback for offline use -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== CSS DESIGN TOKENS (DUT ACADEMIC THEME) ===== */
+    :root {
+      --bg: #0B1220;
+      --bg-elev: #0E172A;
+      --card: #111C33;
+      --card-hover: #172542;
+      --border: #1E2E4F;
+      --text: #E6EDF7;
+      --text-muted: #93A4C3;
+      --primary: #0052A3;
+      --primary-hover: #0B66C3;
+      --primary-soft: rgba(0, 82, 163, 0.22);
+      --gold: #F5B700;
+      --gold-soft: rgba(245, 183, 0, 0.16);
+      --correct: #22C55E;
+      --correct-soft: rgba(34, 197, 94, 0.15);
+      --wrong: #EF4444;
+      --wrong-soft: rgba(239, 68, 68, 0.15);
+      --trap: #F97316;
+      --trap-soft: rgba(249, 115, 22, 0.16);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #F1F5F9;
+      --bg-elev: #E2E8F0;
+      --card: #FFFFFF;
+      --card-hover: #F8FAFC;
+      --border: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --primary: #0052A3;
+      --primary-hover: #003D7A;
+      --primary-soft: rgba(0, 82, 163, 0.10);
+      --gold: #C28E00;
+      --gold-soft: rgba(245, 183, 0, 0.18);
+      --correct: #16A34A;
+      --correct-soft: rgba(22, 163, 74, 0.12);
+      --wrong: #DC2626;
+      --wrong-soft: rgba(220, 38, 38, 0.12);
+      --trap: #EA580C;
+      --trap-soft: rgba(234, 88, 12, 0.12);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+    button, input, select { font-family: inherit; color: inherit; }
+    a { color: #38BDF8; text-decoration: none; }
+
+    /* ===== LAYOUT & HEADER ===== */
+    .app-header {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto;
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .brand-logo {
+      width: 42px; height: 42px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), #0A84FF);
+      border: 2px solid var(--gold);
+      display: grid; place-items: center;
+      font-weight: 800; color: #FFF; font-size: 0.95rem; letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 1.02rem; line-height: 1.2; }
+    .brand-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 11px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.85rem; font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .icon-btn:hover { border-color: var(--primary); background: var(--card-hover); }
+
+    .nav-bar {
+      max-width: 1200px; margin: 0 auto;
+      padding: 0 16px 10px;
+      display: flex; gap: 6px; overflow-x: auto;
+    }
+    .nav-tab {
+      background: transparent; border: 1px solid transparent;
+      padding: 8px 14px; border-radius: 10px;
+      font-size: 0.88rem; font-weight: 600; color: var(--text-muted);
+      cursor: pointer; white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .nav-tab:hover { color: var(--text); background: var(--bg-elev); }
+    .nav-tab.active {
+      background: var(--primary); color: #FFF;
+      border-color: var(--primary-hover);
+      box-shadow: 0 4px 12px rgba(0, 82, 163, 0.35);
+    }
+
+    .container {
+      max-width: 1200px; margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+    .view { display: none; animation: fadeIn 0.25s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== CARDS & BUTTONS ===== */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 1.05rem; font-weight: 700; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-elev);
+      font-weight: 600; font-size: 0.9rem; cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--primary); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #FFF; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-gold { background: var(--gold); border-color: var(--gold); color: #0B1220; }
+    .btn-trap { background: var(--trap); border-color: var(--trap); color: #FFF; }
+    .btn-correct { background: var(--correct); border-color: var(--correct); color: #0B1220; }
+    .btn-danger { background: var(--wrong); border-color: var(--wrong); color: #FFF; }
+
+    /* ===== DASHBOARD ===== */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-val { font-size: 1.55rem; font-weight: 800; line-height: 1.15; }
+    .stat-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+    .quick-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .quick-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+      display: flex; flex-direction: column; gap: 10px;
+      cursor: pointer; transition: all 0.2s ease; position: relative; overflow: hidden;
+    }
+    .quick-card:hover { transform: translateY(-2px); border-color: var(--gold); background: var(--card-hover); }
+    .quick-card .qc-icon { font-size: 1.6rem; }
+    .quick-card .qc-title { font-weight: 800; font-size: 1.02rem; }
+    .quick-card .qc-desc { font-size: 0.84rem; color: var(--text-muted); flex: 1; }
+    .quick-card.boss { border-color: rgba(249, 115, 22, 0.55); }
+    .quick-card.exam { border-color: rgba(245, 183, 0, 0.55); }
+
+    .charts-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px; margin-bottom: 20px;
+    }
+    .bar-row { margin-bottom: 11px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.83rem; margin-bottom: 4px; gap: 8px; }
+    .bar-track {
+      height: 10px; border-radius: 999px; background: var(--bg-elev);
+      border: 1px solid var(--border); overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), #38BDF8);
+      transition: width 0.45s ease;
+    }
+    .bar-fill.gold { background: linear-gradient(90deg, #D97706, var(--gold)); }
+    .bar-fill.trap { background: linear-gradient(90deg, #DC2626, var(--trap)); }
+    .bar-fill.good { background: linear-gradient(90deg, #16A34A, var(--correct)); }
+
+    /* ===== BADGES ===== */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.2px;
+      border: 1px solid transparent;
+    }
+    .b-mod { background: var(--primary-soft); color: #60A5FA; border-color: rgba(96, 165, 250, 0.35); }
+    html[data-theme="light"] .b-mod { color: var(--primary); }
+    .b-l1 { background: var(--correct-soft); color: var(--correct); border-color: rgba(34, 197, 94, 0.35); }
+    .b-l2 { background: rgba(56, 189, 248, 0.14); color: #38BDF8; border-color: rgba(56, 189, 248, 0.35); }
+    html[data-theme="light"] .b-l2 { color: #0284C7; }
+    .b-l3 { background: var(--gold-soft); color: var(--gold); border-color: rgba(245, 183, 0, 0.35); }
+    .b-l4 {
+      background: var(--trap-soft); color: var(--trap);
+      border-color: rgba(249, 115, 22, 0.55);
+      animation: pulseBorder 2.2s infinite;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.3); }
+      50% { box-shadow: 0 0 0 4px rgba(249, 115, 22, 0); }
+    }
+
+    /* ===== PRACTICE CONFIG ===== */
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip {
+      padding: 7px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-elev);
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      transition: all 0.18s ease; user-select: none;
+    }
+    .chip.selected {
+      background: var(--primary-soft); border-color: var(--primary);
+      color: var(--text); box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .config-row {
+      display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+      margin: 12px 0;
+    }
+    .toggle-lbl { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer; }
+    .toggle-lbl input { width: 17px; height: 17px; accent-color: var(--primary); }
+
+    /* ===== QUIZ ARENA ===== */
+    .quiz-layout {
+      display: grid; grid-template-columns: 1fr 270px; gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .quiz-layout { grid-template-columns: 1fr; } }
+
+    .quiz-topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .progress-wrap {
+      width: 100%; height: 8px; border-radius: 999px;
+      background: var(--bg-elev); overflow: hidden; margin-bottom: 14px;
+    }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--gold)); transition: width 0.3s ease; }
+
+    .timer-pill {
+      font-family: var(--font-mono); font-weight: 700; font-size: 0.95rem;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245, 183, 0, 0.4);
+    }
+    .timer-pill.danger { background: var(--wrong-soft); color: var(--wrong); border-color: var(--wrong); }
+
+    .q-text {
+      font-size: 1.08rem; font-weight: 600; line-height: 1.55;
+      margin: 12px 0 18px;
+    }
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .opt-btn {
+      width: 100%; text-align: left;
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 13px 15px; border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border); background: var(--bg-elev);
+      cursor: pointer; font-size: 0.94rem; line-height: 1.45;
+      transition: all 0.16s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--card-hover); }
+    .opt-btn .opt-key {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      display: grid; place-items: center; font-weight: 800; font-size: 0.84rem;
+      flex-shrink: 0; font-family: var(--font-mono);
+    }
+    .opt-btn.selected { border-color: var(--gold); background: var(--gold-soft); }
+    .opt-btn.selected .opt-key { background: var(--gold); color: #0B1220; border-color: var(--gold); }
+    .opt-btn.correct { border-color: var(--correct); background: var(--correct-soft); }
+    .opt-btn.correct .opt-key { background: var(--correct); color: #0B1220; border-color: var(--correct); }
+    .opt-btn.wrong { border-color: var(--wrong); background: var(--wrong-soft); }
+    .opt-btn.wrong .opt-key { background: var(--wrong); color: #FFF; border-color: var(--wrong); }
+
+    .hint-box {
+      margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-sm);
+      background: var(--gold-soft); border-left: 4px solid var(--gold);
+      font-size: 0.88rem;
+    }
+    .explain-box {
+      margin-top: 16px; padding: 16px; border-radius: var(--radius);
+      background: var(--bg-elev); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem;
+    }
+    .explain-box.is-correct { border-left: 5px solid var(--correct); }
+    .explain-box.is-wrong { border-left: 5px solid var(--wrong); }
+    .exp-trap {
+      padding: 10px 12px; border-radius: 8px;
+      background: var(--trap-soft); border: 1px solid rgba(249, 115, 22, 0.35);
+      color: var(--text);
+    }
+    .exp-source { font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono); }
+
+    .quiz-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 10px; margin-top: 18px;
+      padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .kbd-hint { font-size: 0.76rem; color: var(--text-muted); margin-top: 10px; }
+    kbd {
+      display: inline-block; padding: 1px 6px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--bg-elev);
+      font-family: var(--font-mono); font-size: 0.74rem;
+    }
+
+    .nav-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+      margin-top: 10px; max-height: 360px; overflow-y: auto; padding-right: 2px;
+    }
+    .q-num-btn {
+      padding: 7px 0; border-radius: 8px; font-size: 0.8rem; font-weight: 700;
+      border: 1px solid var(--border); background: var(--bg-elev);
+      cursor: pointer; position: relative; font-family: var(--font-mono);
+    }
+    .q-num-btn.current { outline: 2px solid var(--gold); outline-offset: 1px; }
+    .q-num-btn.answered { background: var(--primary); border-color: var(--primary); color: #FFF; }
+    .q-num-btn.ok { background: var(--correct); border-color: var(--correct); color: #0B1220; }
+    .q-num-btn.bad { background: var(--wrong); border-color: var(--wrong); color: #FFF; }
+    .q-num-btn.flagged::after {
+      content: '⚑'; position: absolute; top: -4px; right: 1px;
+      font-size: 0.65rem; color: var(--gold);
+    }
+
+    /* ===== CHEAT SHEET ===== */
+    .search-input {
+      width: 100%; padding: 11px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-elev);
+      font-size: 0.94rem; margin-bottom: 16px; outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    .cs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .cs-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 6px; }
+    .cs-table th, .cs-table td {
+      padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top;
+    }
+    .cs-table th { color: var(--gold); font-weight: 700; background: var(--bg-elev); }
+
+    /* ===== MODAL ===== */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      display: none; place-items: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-box {
+      width: 100%; max-width: 460px; background: var(--card);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; box-shadow: var(--shadow);
+    }
+    .modal-title { font-size: 1.12rem; font-weight: 800; margin-bottom: 8px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+    /* ===== EXAM RESULT ===== */
+    .result-hero {
+      text-align: center; padding: 24px 16px;
+      border-radius: var(--radius); background: var(--bg-elev);
+      border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .result-score { font-size: 3rem; font-weight: 800; line-height: 1.1; color: var(--gold); font-family: var(--font-mono); }
+    .review-item {
+      padding: 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-elev);
+      margin-bottom: 12px;
+    }
+    .review-item.ok { border-left: 4px solid var(--correct); }
+    .review-item.bad { border-left: 4px solid var(--wrong); }
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" onclick="switchView('dashboard')">
+        <div class="brand-logo">DUT</div>
+        <div>
+          <div class="brand-title">Đấu Trường Trắc Nghiệm — CNS & Ứng Dụng AI</div>
+          <div class="brand-sub">Trường Đại học Bách khoa – Đại học Đà Nẵng • Ngân hàng chuẩn 86 câu</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btnSound" title="Bật/tắt âm thanh">🔊 Âm: Bật</button>
+        <button class="icon-btn" id="btnTheme" title="Đổi giao diện Sáng / Tối">☀️ Sáng</button>
+      </div>
+    </div>
+    <nav class="nav-bar" aria-label="Điều hướng chính">
+      <button class="nav-tab active" data-view="dashboard">📊 Tổng quan</button>
+      <button class="nav-tab" data-view="practice">🎯 Luyện tập tùy chỉnh</button>
+      <button class="nav-tab" data-view="quiz" id="tabQuiz" style="display:none">⚡ Đang làm bài</button>
+      <button class="nav-tab" data-view="cheatsheet">📘 Sổ tay bẫy & Đối chiếu</button>
+      <button class="nav-tab" data-view="history">🕒 Lịch sử thi & Dữ liệu</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- ===== VIEW 1: DASHBOARD ===== -->
+    <section id="view-dashboard" class="view active">
+      <div class="stats-grid" id="dashboardStats"></div>
+
+      <div class="quick-grid">
+        <div class="quick-card" onclick="startTowerMode()">
+          <div class="qc-icon">🏰</div>
+          <div class="qc-title">Leo Tháp (Dễ → Khó)</div>
+          <div class="qc-desc">Chinh phục tuần tự Cấp 1 → 2 → 3 → 4. Mỗi cấp có huy hiệu tiến độ rõ ràng.</div>
+          <div id="towerBadges" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+
+        <div class="quick-card boss" onclick="startBossMode()">
+          <div class="qc-icon">🔥</div>
+          <div class="qc-title">Săn Bẫy Nặng Đô (Boss Mode)</div>
+          <div class="qc-desc">Chỉ luyện toàn bộ các câu <strong>Cấp 4 (Bẫy đề thi)</strong> có phân tích vì sao dễ chọn nhầm.</div>
+          <span class="badge b-l4" id="bossCountBadge">BẪY ĐỀ THI</span>
+        </div>
+
+        <div class="quick-card exam" onclick="openExamModal()">
+          <div class="qc-icon">⏱️</div>
+          <div class="qc-title">Thi Thử Cuối Kỳ</div>
+          <div class="qc-desc">Mô phỏng thi máy tính: 30/40/50 câu cân đối chương & độ khó, ẩn đáp án tới khi nộp, chấm thang 10.</div>
+          <span class="badge b-l3">Xếp loại A / B / C / D / F</span>
+        </div>
+
+        <div class="quick-card" onclick="startReviewWrongOrFlagged()">
+          <div class="qc-icon">🩹</div>
+          <div class="qc-title">Ôn Câu Sai & Đánh Dấu</div>
+          <div class="qc-desc">Tự động gom câu từng làm sai (chỉ gỡ khi làm đúng lại) và các câu bạn đã gắn cờ.</div>
+          <div id="reviewCountBadge" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-title">📈 % Chính xác theo Chương (M0 – M6)</div>
+          <div id="chartModules"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🎯 % Chính xác theo Cấp độ (L1 – L4)</div>
+          <div id="chartLevels"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW 2: PRACTICE CONFIG ===== -->
+    <section id="view-practice" class="view">
+      <div class="card">
+        <div class="card-title">🎯 Cấu hình Luyện Tập Tùy Chỉnh</div>
+
+        <div style="margin-bottom:6px;font-weight:700;font-size:0.9rem;">1. Chọn Chương (chọn nhiều):</div>
+        <div class="chip-group" id="cfgModules"></div>
+
+        <div style="margin-bottom:6px;font-weight:700;font-size:0.9rem;">2. Chọn Cấp độ (chọn nhiều):</div>
+        <div class="chip-group" id="cfgLevels"></div>
+
+        <div class="config-row">
+          <label style="font-weight:700;font-size:0.9rem;">
+            Số câu hỏi:
+            <select id="cfgCount" class="icon-btn" style="margin-left:6px;">
+              <option value="10">10 câu</option>
+              <option value="20" selected>20 câu</option>
+              <option value="30">30 câu</option>
+              <option value="50">50 câu</option>
+              <option value="999">Tất cả câu khớp</option>
+            </select>
+          </label>
+          <label class="toggle-lbl"><input type="checkbox" id="cfgShuffleQ" checked /> Xáo trộn thứ tự câu</label>
+          <label class="toggle-lbl"><input type="checkbox" id="cfgShuffleO" checked /> Xáo trộn đáp án A/B/C/D</label>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <div id="cfgMatchInfo" style="color:var(--text-muted);font-size:0.9rem;"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" onclick="selectAllConfig(true)">Chọn tất cả</button>
+            <button class="btn btn-primary" onclick="startCustomPractice()">🚀 Bắt đầu luyện tập</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW 3: QUIZ ARENA ===== -->
+    <section id="view-quiz" class="view">
+      <div id="quizActiveContainer">
+        <div class="quiz-layout">
+          <div class="card">
+            <div class="quiz-topbar">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="badge b-mod" id="qModeLabel">Luyện tập</span>
+                <span class="badge b-mod" id="qModBadge">M0</span>
+                <span class="badge" id="qLvlBadge">L1</span>
+                <span class="badge b-l4" id="qTrapLabel" style="display:none">⚠️ BẪY ĐỀ THI</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="timer-pill" id="qTimer" style="display:none">00:00</span>
+                <span class="mono" style="font-weight:700;font-size:0.9rem;" id="qCounter">1 / 10</span>
+              </div>
+            </div>
+
+            <div class="progress-wrap"><div class="progress-fill" id="qProgress" style="width:0%"></div></div>
+            <div class="q-text" id="qText"></div>
+            <div class="options-list" id="qOptions"></div>
+            <div id="qHintBox" class="hint-box" style="display:none"></div>
+            <div id="qExplainBox" class="explain-box" style="display:none"></div>
+
+            <div class="quiz-controls">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn" id="btnPrev" onclick="navQuestion(-1)">← Câu trước</button>
+                <button class="btn" id="btnHint" onclick="toggleHint()">💡 Gợi ý (H)</button>
+                <button class="btn" id="btnFlag" onclick="toggleFlag()">⚑ Đánh dấu (F)</button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-gold" id="btnSubmitExam" style="display:none" onclick="confirmSubmitExam()">Nộp bài thi</button>
+                <button class="btn btn-primary" id="btnNext" onclick="navQuestion(1)">Câu tiếp →</button>
+              </div>
+            </div>
+
+            <div class="kbd-hint">
+              Phím tắt: <kbd>1</kbd>–<kbd>4</kbd> hoặc <kbd>A</kbd>–<kbd>D</kbd> chọn đáp án • <kbd>H</kbd> gợi ý • <kbd>F</kbd> đánh dấu cờ • <kbd>←</kbd> / <kbd>→</kbd> / <kbd>Enter</kbd> chuyển câu
+            </div>
+          </div>
+
+          <aside class="card">
+            <div class="card-title" style="font-size:0.95rem;margin-bottom:6px;">🧭 Danh sách câu hỏi</div>
+            <div id="qGridLegend" style="font-size:0.76rem;color:var(--text-muted);margin-bottom:6px;"></div>
+            <div class="nav-grid" id="qNavGrid"></div>
+            <button class="btn btn-danger" style="width:100%;margin-top:14px;" id="btnExitQuiz" onclick="exitQuizConfirm()">Thoát phiên làm bài</button>
+          </aside>
+        </div>
+      </div>
+
+      <div id="quizResultContainer" style="display:none"></div>
+    </section>
+
+    <!-- ===== VIEW 4: CHEAT SHEET ===== -->
+    <section id="view-cheatsheet" class="view">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">📘 Sổ Tay Bẫy & Đối Chiếu Nhanh (Cheat Sheet)</div>
+        <input type="text" id="csSearch" class="search-input" placeholder="Tìm từ khóa: 13/2023, AAA, CRAAP, LATCH, F4, 3-2-1, CC BY-ND, mật khẩu, Kent, 116/2025..." oninput="filterCheatSheet()" />
+        <div class="cs-grid" id="csGrid"></div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW 5: HISTORY & DATA ===== -->
+    <section id="view-history" class="view">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title" style="justify-content:space-between;">
+          <span>🕒 Lịch sử thi thử cuối kỳ</span>
+          <button class="btn btn-danger" onclick="openResetModal()">🗑️ Đặt lại toàn bộ tiến độ</button>
+        </div>
+        <div id="historyTableWrap"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- EXAM SETUP MODAL -->
+  <div class="modal-backdrop" id="examModal">
+    <div class="modal-box">
+      <div class="modal-title">⏱️ Chọn gói Thi Thử Cuối Kỳ</div>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">
+        Đề thi được rút cân đối theo tỷ lệ Chương (M0–M6) và Độ khó (L1–L4). Đáp án sẽ <strong>ẩn cho tới khi Nộp bài</strong>, chấm thang điểm 10.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-primary" onclick="startExamMode(30, 25)">Gói Nhanh: 30 câu / 25 phút</button>
+        <button class="btn btn-gold" onclick="startExamMode(40, 35)">Gói Chuẩn DUT: 40 câu / 35 phút</button>
+        <button class="btn btn-trap" onclick="startExamMode(50, 45)">Gói Tổng Hợp Nặng Đô: 50 câu / 45 phút</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('examModal')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERIC CONFIRM MODAL (No alert/confirm!) -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-box">
+      <div class="modal-title" id="confirmTitle">Xác nhận</div>
+      <p style="font-size:0.9rem;color:var(--text-muted);" id="confirmMsg"></p>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('confirmModal')">Hủy</button>
+        <button class="btn btn-danger" id="confirmOkBtn">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. METADATA & 86-QUESTION BANK (EXACT CONTENT, ZERO PLACEHOLDERS)
+       ===================================================================== */
+    const MODULES = {
+      M0: 'Tổng quan & Pháp lý',
+      M1: 'Ch.1: Khai thác dữ liệu & TT',
+      M2: 'Ch.2: Ứng dụng AI',
+      M3: 'Ch.3: Giao tiếp & Hợp tác số',
+      M4: 'Ch.4: Sáng tạo nội dung số',
+      M5: 'Ch.5: Giải quyết vấn đề số',
+      M6: 'Ch.6: An toàn & An ninh số'
+    };
+
+    const LEVELS = {
+      1: { label: 'L1: Dễ', cls: 'b-l1' },
+      2: { label: 'L2: Trung bình', cls: 'b-l2' },
+      3: { label: 'L3: Khó', cls: 'b-l3' },
+      4: { label: 'L4: Nặng đô / Bẫy', cls: 'b-l4' }
+    };
+
+    const QUESTIONS = [
+      // ===== M0: Tổng quan, Đề cương & Pháp lý (8 câu) =====
+      { id: 1, module: 'M0', level: 1, q: 'Trọng số điểm Quá trình (A1) – Giữa kỳ (A2) – Cuối kỳ (A3) của học phần là bao nhiêu?',
+        options: ['30% – 20% – 50%', '20% – 30% – 50%', '30% – 30% – 40%', '40% – 20% – 40%'], correct: 0,
+        hint: 'Tổng điểm quá trình và giữa kỳ vừa bằng điểm cuối kỳ.',
+        explain: 'Cấu trúc đánh giá học phần gồm A1 (Quá trình) = 30%, A2 (Giữa kỳ) = 20% và A3 (Cuối kỳ) = 50%.',
+        trap: 'Rất nhiều sinh viên nhầm A1 và A2 thành 20% – 30% hoặc tưởng cuối kỳ chỉ chiếm 40%.',
+        source: '0_TongQuanMonHoc.pdf tr.7; DeCuongChiTiet tr.3–4' },
+      { id: 2, module: 'M0', level: 1, q: 'Trong thành phần đánh giá quá trình (30%), chuyên cần (A1.1) và bài tập nhóm (A1.2) có tỷ lệ thế nào, và sinh viên cần dự ít nhất bao nhiêu % buổi thảo luận đồng bộ?',
+        options: ['A1.1 chiếm 50%, A1.2 chiếm 50% của A1; tham dự tối thiểu 80%', 'A1.1 chiếm 40%, A1.2 chiếm 60% của A1; tham dự tối thiểu 70%', 'A1.1 chiếm 50%, A1.2 chiếm 50% của A1; tham dự tối thiểu 75%', 'A1.1 chiếm 60%, A1.2 chiếm 40% của A1; tham dự tối thiểu 80%'], correct: 0,
+        hint: 'Hai cột điểm chia đôi trong A1 và ngưỡng chuyên cần phổ biến là 80%.',
+        explain: 'Trong A1 (30%), chuyên cần (A1.1) chiếm 50% (tương đương 15% tổng điểm) và bài tập nhóm (A1.2) chiếm 50% (15% tổng điểm); sinh viên cần dự tối thiểu 80% buổi thảo luận đồng bộ.',
+        trap: 'Bẫy hay gặp là đổi tỷ lệ sang 40/60 hoặc hạ mức chuyên cần xuống 70–75%.',
+        source: 'DeCuongChiTiet tr.3' },
+      { id: 3, module: 'M0', level: 2, q: 'Phân bố thời lượng của học phần 2.0 tín chỉ theo Đề cương chi tiết là gì?',
+        options: ['12 tiết LT (không đồng bộ), 18 tiết BT/TL (đồng bộ), 0 tiết thực hành, 60 tiết tự học', '15 tiết LT, 15 tiết BT/TL, 0 tiết thực hành, 60 tiết tự học', '12 tiết LT, 12 tiết BT/TL, 6 tiết thực hành, 60 tiết tự học', '18 tiết LT, 12 tiết BT/TL, 0 tiết thực hành, 60 tiết tự học'], correct: 0,
+        hint: 'Tổng giờ học trên lớp/đồng bộ+không đồng bộ là 30 tiết và không có tiết thực hành.',
+        explain: 'Đề cương chi tiết quy định 12 tiết lý thuyết (không đồng bộ), 18 tiết bài tập/thảo luận (đồng bộ), 0 tiết thực hành và 60 tiết tự học.',
+        trap: 'Dễ nhầm sang 15 LT / 15 BT hoặc đảo ngược 18 LT / 12 BT.',
+        source: 'DeCuongChiTiet tr.1, 11–12' },
+      { id: 4, module: 'M0', level: 2, q: 'Bốn quy tắc ứng xử chung trong Quyết định 874/QĐ-BTTTT (Bộ Quy tắc ứng xử trên mạng xã hội) gồm những nội dung nào?',
+        options: ['Tôn trọng, tuân thủ pháp luật; Lành mạnh, văn hóa; An toàn, bảo mật thông tin; Trách nhiệm', 'Tôn trọng, tuân thủ pháp luật; Tự do ngôn luận tuyệt đối; An toàn, bảo mật thông tin; Trách nhiệm', 'Tôn trọng, tuân thủ pháp luật; Lành mạnh, văn hóa; Minh bạch hóa mọi danh tính; Trách nhiệm', 'Tôn trọng, tuân thủ pháp luật; Lành mạnh, văn hóa; An toàn, bảo mật thông tin; Phi lợi nhuận'], correct: 0,
+        hint: 'Chú ý không có khái niệm "tự do ngôn luận tuyệt đối" hay "minh bạch hóa mọi danh tính".',
+        explain: 'QĐ 874/QĐ-BTTTT nêu 4 quy tắc ứng xử chung: (1) Tôn trọng, tuân thủ pháp luật; (2) Lành mạnh, văn hóa; (3) An toàn, bảo mật thông tin; (4) Trách nhiệm.',
+        trap: 'Đề thường đánh tráo "Lành mạnh, văn hóa" thành "Tự do ngôn luận tuyệt đối".',
+        source: '0_TongQuanMonHoc.pdf tr.5' },
+      { id: 5, module: 'M0', level: 3, q: 'Quy định nào dưới đây phản ánh đúng nội dung của Luật Trí tuệ nhân tạo (hiệu lực 01/03/2026) được nêu trong tài liệu?',
+        options: ['Phân loại hệ thống AI theo 3 mức rủi ro (cao, trung bình, thấp), gắn nhãn nội dung AI tạo sinh, đưa AI vào giáo dục bắt buộc', 'Phân loại hệ thống AI theo 4 mức rủi ro và miễn giám sát con người với AI rủi ro cao', 'Chỉ áp dụng cho doanh nghiệp công nghệ nước ngoài cung cấp dịch vụ tại Việt Nam', 'Cấm hoàn toàn việc gắn nhãn nội dung AI tạo sinh để bảo vệ bí mật thương mại'], correct: 0,
+        hint: 'Có 3 mức rủi ro (cao, trung bình, thấp) và yêu cầu gắn nhãn nội dung tạo sinh.',
+        explain: 'Luật TTNT (hiệu lực 01/03/2026) quy định phân loại AI theo 3 mức rủi ro (cao, trung bình, thấp), gắn nhãn nội dung AI tạo sinh và đưa AI vào giáo dục bắt buộc.',
+        trap: 'Bẫy phổ biến là đổi thành 4 mức rủi ro (nhầm với khung EU AI Act) hoặc miễn giám sát con người.',
+        source: '0_TongQuanMonHoc.pdf tr.4; 2_UngDungTriTueNhanTao.pdf tr.46' },
+      { id: 6, module: 'M0', level: 3, q: 'Thứ tự ngày có hiệu lực tăng dần từ sớm nhất đến muộn nhất của 4 văn bản pháp lý nêu trong slide Tổng quan là?',
+        options: ['NĐ 13/2023/NĐ-CP (01/07/2023) → Luật BVDLCN 91/2025/QH15 (01/01/2026) → Luật TTNT (01/03/2026) → Luật ANM 116/2025/QH15 (01/07/2026)', 'NĐ 13/2023/NĐ-CP (01/07/2023) → Luật TTNT (01/03/2026) → Luật BVDLCN 91/2025/QH15 (01/01/2026) → Luật ANM 116/2025/QH15 (01/07/2026)', 'NĐ 13/2023/NĐ-CP (01/07/2023) → Luật BVDLCN 91/2025/QH15 (01/01/2026) → Luật ANM 116/2025/QH15 (01/07/2026) → Luật TTNT (01/03/2026)', 'Luật BVDLCN 91/2025/QH15 (01/01/2026) → NĐ 13/2023/NĐ-CP (01/07/2023) → Luật TTNT (01/03/2026) → Luật ANM 116/2025/QH15 (01/07/2026)'], correct: 0,
+        hint: 'Nhớ chuỗi tháng trong năm 2026: tháng 1 (BVDLCN) → tháng 3 (TTNT) → tháng 7 (ANM).',
+        explain: 'Mốc hiệu lực tăng dần: 01/07/2023 (NĐ 13/2023) → 01/01/2026 (Luật BVDLCN 91/2025/QH15) → 01/03/2026 (Luật TTNT) → 01/07/2026 (Luật ANM 116/2025/QH15).',
+        trap: 'Đề rất hay đảo vị trí giữa 01/01, 01/03 và 01/07 năm 2026.',
+        source: '0_TongQuanMonHoc.pdf tr.4' },
+      { id: 7, module: 'M0', level: 4, q: 'Theo nội dung quyền tác giả và "Sử dụng hợp lý" (Fair Use) ở slide Tổng quan, nhận định nào KHÔNG ĐÚNG?',
+        options: ['Mục đích giáo dục cho phép sao chép và phát tán không giới hạn toàn bộ tác phẩm thương mại có bản quyền', 'Quyền tác giả bảo hộ cả quyền tài sản và quyền nhân thân', 'Trích dẫn một phần phải tuân thủ giới hạn không gây phương hại đến việc khai thác bình thường tác phẩm', 'Không được tự ý mạo nhận tác phẩm của người khác làm của mình'], correct: 0,
+        hint: 'Tìm phương án khẳng định tuyệt đối "không giới hạn toàn bộ".',
+        explain: 'Sử dụng hợp lý (Fair Use) cho mục đích giáo dục vẫn bị giới hạn về phạm vi trích dẫn và không được sao chép phát tán toàn bộ tác phẩm thương mại gây thiệt hại cho chủ sở hữu.',
+        trap: 'Sinh viên thường hiểu nhầm "dùng cho học tập" là muốn copy bao nhiêu cũng được.',
+        source: '0_TongQuanMonHoc.pdf tr.5' },
+      { id: 8, module: 'M0', level: 4, q: 'Khi đối chiếu lịch kiểm tra giữa file 0_TongQuanMonHoc.pdf và DeCuongChiTiet_CNS_UDTTNT.pdf, nhận định nào chính xác?',
+        options: ['Slide Tổng quan trình bày lộ trình 12 tuần (GK tuần 6, CK tuần 12); Đề cương chi tiết trình bày 17 tuần (GK tuần 9 trực tiếp, CK tuần 17 trực tiếp)', 'Cả hai tài liệu đều thống nhất lộ trình 12 tuần với thi giữa kỳ tuần 6 trực tuyến', 'Slide Tổng quan trình bày 17 tuần; Đề cương chi tiết trình bày rút gọn 12 tuần', 'Cả hai tài liệu đều quy định thi giữa kỳ tuần 9 và thi cuối kỳ tuần 15'], correct: 0,
+        hint: 'Đây là điểm khác biệt trực tiếp giữa hai tài liệu gốc của học phần.',
+        explain: '0_TongQuanMonHoc.pdf nêu lộ trình 12 tuần (GK tuần 6, CK tuần 12), còn DeCuongChiTiet_CNS_UDTTNT.pdf nêu 17 tuần (GK tuần 9 trực tiếp, CK tuần 17 trực tiếp).',
+        trap: 'Bẫy đọc một tài liệu rồi tưởng cả hai giống hệt nhau.',
+        source: '0_TongQuanMonHoc.pdf tr.3; DeCuongChiTiet tr.7–12' },
+
+      // ===== M1: Chương 1 - Khai thác dữ liệu & Thông tin (14 câu) =====
+      { id: 9, module: 'M1', level: 1, q: 'Quy trình 4 bước khai thác dữ liệu và thông tin trong Chương 1 theo đúng thứ tự là gì?',
+        options: ['Xác định nhu cầu → Tìm kiếm & thu thập → Đánh giá → Tổ chức & trình bày', 'Tìm kiếm & thu thập → Xác định nhu cầu → Tổ chức & trình bày → Đánh giá', 'Xác định nhu cầu → Đánh giá → Tìm kiếm & thu thập → Tổ chức & trình bày', 'Xác định nhu cầu → Tổ chức & trình bày → Tìm kiếm & thu thập → Đánh giá'], correct: 0,
+        hint: 'Luôn bắt đầu bằng việc biết mình cần gì, và kết thúc bằng việc trình bày.',
+        explain: '4 bước chuẩn: (1) Xác định nhu cầu → (2) Tìm kiếm & thu thập → (3) Đánh giá → (4) Tổ chức & trình bày.',
+        trap: 'Bẫy đảo bước Đánh giá lên trước Tìm kiếm hoặc xuống sau Trình bày.',
+        source: 'Ch.1 tr.101' },
+      { id: 10, module: 'M1', level: 1, q: 'Hệ thống OPAC của thư viện đại học viết tắt của cụm từ nào và giúp xác định thông tin gì?',
+        options: ['Online Public Access Catalog — tên tác giả, năm XB, ký hiệu xếp giá và vị trí lưu trữ tài liệu in/luận văn', 'Open Publication Academic Collection — kho tải toàn bộ file PDF giáo trình miễn phí', 'Online Private Archive Center — nơi lưu mật khẩu tài khoản sinh viên', 'Official Paper Access Control — hệ thống chống đạo văn trực tuyến của thư viện'], correct: 0,
+        hint: 'OPAC là mục lục tra cứu công khai trực tuyến của thư viện.',
+        explain: 'OPAC (Online Public Access Catalog) là mục lục trực tuyến giúp tra cứu tác giả, năm xuất bản, ký hiệu xếp giá và vị trí tài liệu in/luận văn trong thư viện.',
+        trap: 'Nhiều người tưởng OPAC là kho đọc file PDF miễn phí toàn văn.',
+        source: 'Ch.1 tr.24' },
+      { id: 11, module: 'M1', level: 1, q: 'Tổ hợp phím mở nhanh Chế độ ẩn danh (Incognito Mode) trên hầu hết trình duyệt là gì?',
+        options: ['Ctrl + Shift + N', 'Ctrl + Shift + T', 'Ctrl + Alt + N', 'Ctrl + H'], correct: 0,
+        hint: 'Tổ hợp có phím N (New Incognito Window).',
+        explain: 'Ctrl + Shift + N mở cửa sổ ẩn danh trên Chrome/Edge. (Ctrl + Shift + T mở lại tab vừa đóng; Ctrl + H mở lịch sử).',
+        trap: 'Dễ nhầm với Ctrl + Shift + T (mở lại tab đã đóng) hoặc Ctrl + H (xem lịch sử).',
+        source: 'Ch.1 tr.42' },
+      { id: 12, module: 'M1', level: 2, q: 'Việc sinh viên tìm lịch sinh hoạt của Câu lạc bộ Guitar trường thuộc nhóm nhu cầu thông tin nào trong 3 nhóm?',
+        options: ['Giải trí & Kết nối xã hội', 'Định hướng & Thực tiễn', 'Giáo dục & Học thuật', 'Định hướng nghề nghiệp'], correct: 0,
+        hint: 'Câu lạc bộ sở thích gắn với giao lưu và sinh hoạt cộng đồng.',
+        explain: 'Tìm lịch sinh hoạt CLB Guitar thuộc nhóm nhu cầu Giải trí & Kết nối xã hội (khác với học thuật hay tra cứu thủ tục thực tiễn).',
+        trap: 'Dễ nhầm sang "Định hướng & Thực tiễn" vì liên quan đến lịch hoạt động.',
+        source: 'Ch.1 tr.10, 12' },
+      { id: 13, module: 'M1', level: 2, q: 'Bốn chiều điều chỉnh phạm vi thông tin giúp tránh quá rộng hoặc quá hẹp gồm những chiều nào?',
+        options: ['Thời gian, Không gian, Đối tượng, Khía cạnh', 'Thời gian, Không gian, Đối tượng, Nguồn tin', 'Thời gian, Không gian, Từ khóa, Khía cạnh', 'Định dạng, Không gian, Đối tượng, Khía cạnh'], correct: 0,
+        hint: 'Gồm Khi nào, Ở đâu, Ai/Cái gì và Góc độ nào.',
+        explain: '4 chiều điều chỉnh phạm vi thông tin gồm: Thời gian, Không gian, Đối tượng và Khía cạnh.',
+        trap: 'Đề hay thay Khía cạnh bằng Nguồn tin hoặc Thời gian bằng Định dạng.',
+        source: 'Ch.1 tr.16' },
+      { id: 14, module: 'M1', level: 2, q: 'Trong công thức phân rã chủ đề 5W1H, cặp câu hỏi nào khai thác "nguyên nhân sâu xa/động lực" và "cách thức diễn ra/mức độ tác động"?',
+        options: ['Why và How', 'What và How', 'Who và Why', 'Where và When'], correct: 0,
+        hint: 'Tại sao (nguyên nhân) và Như thế nào (cách thức).',
+        explain: 'Why khai thác nguyên nhân/động lực sâu xa; How khai thác cách thức diễn ra và mức độ tác động.',
+        trap: 'Dễ chọn nhầm What và How khi đọc lướt.',
+        source: 'Ch.1 tr.20' },
+      { id: 15, module: 'M1', level: 2, q: 'Ở giai đoạn vòng đời thông tin "Vài tuần – Vài tháng", thông tin thường xuất hiện trên nền tảng nào và có đặc điểm gì?',
+        options: ['Tạp chí chuyên ngành, báo cáo phân tích ngành — mổ xẻ nguyên nhân gốc rễ, tác động đa chiều, dự báo dài hạn', 'Báo điện tử — cập nhật nhanh trả lời câu hỏi 5W1H cơ bản', 'Sách chuyên khảo đã phản biện độc lập qua nhiều năm', 'Livestream trên mạng xã hội theo thời gian thực'], correct: 0,
+        hint: 'Muộn hơn báo điện tử (vài giờ/ngày) nhưng sớm hơn sách chuyên khảo (nhiều năm).',
+        explain: 'Sau vài tuần đến vài tháng, thông tin được phân tích sâu trên tạp chí chuyên ngành và báo cáo ngành để mổ xẻ nguyên nhân, tác động đa chiều và dự báo dài hạn.',
+        trap: 'Dễ nhầm với giai đoạn báo điện tử (giờ–ngày) hoặc sách chuyên khảo (năm).',
+        source: 'Ch.1 tr.57' },
+      { id: 16, module: 'M1', level: 3, q: 'Cú pháp tìm kiếm nào đúng nhất để tải tệp PDF giáo trình chính xác cụm "Kinh tế vi mô" chỉ từ website đại học Việt Nam (.edu.vn) và loại bỏ từ "slide"?',
+        options: ['"Kinh tế vi mô" site:edu.vn filetype:pdf -slide', 'Kinh tế vi mô site: edu.vn filetype: pdf - slide', '"Kinh tế vi mô" domain:edu.vn type:pdf -slide', '"Kinh tế vi mô" site:edu.vn filetype:pdf - slide'], correct: 0,
+        hint: 'Không có dấu cách sau dấu hai chấm (:) và sau dấu trừ (-).',
+        explain: 'Cú pháp chuẩn Google: cụm từ chính xác đặt trong dấu ngoặc kép, toán tử site:edu.vn và filetype:pdf không có khoảng trắng sau dấu hai chấm, và dấu - viết liền với từ cần loại trừ (-slide).',
+        trap: 'Bẫy cực phổ biến là gõ "- slide" có dấu cách hoặc dùng "domain:" / "type:".',
+        source: 'Ch.1 tr.31–37' },
+      { id: 17, module: 'M1', level: 3, q: 'Một KOL/Blogger có 5 triệu người theo dõi khuyên dùng thuốc trị ung thư chưa kiểm định. Xét theo CRAAP, nguồn này vi phạm nặng nhất tiêu chí nào?',
+        options: ['Authority (Tính thẩm quyền) — vì độ nổi tiếng không đồng nghĩa chuyên môn y khoa', 'Currency (Tính thời sự) — vì bài đăng chưa có ngày cập nhật', 'Relevance (Tính liên quan) — vì nội dung quá dài', 'Purpose (Mục đích) — vì chỉ nhằm giải trí'], correct: 0,
+        hint: '5 triệu follower không làm một blogger trở thành bác sĩ.',
+        explain: 'Theo slide CRAAP, vi phạm nặng nhất là Authority (Tính thẩm quyền) vì người nổi tiếng trên mạng không có bằng cấp hay chuyên môn y khoa.',
+        trap: 'Nhiều bạn phân vân Purpose (quảng cáo), nhưng slide chốt rõ trọng tâm là Authority.',
+        source: 'Ch.1 tr.63, 66' },
+      { id: 18, module: 'M1', level: 3, q: 'Khi thấy một bức ảnh bạo động gây sốc trên mạng và nghi đây là ảnh thật từ 10 năm trước bị gán sai bối cảnh, công cụ nào giúp kiểm chứng?',
+        options: ['Tìm kiếm hình ảnh ngược (Reverse Image Search / Google Images Search)', 'Dùng toán tử filetype:jpg trên thanh tìm kiếm văn bản', 'Mở bức ảnh bằng Chế độ ẩn danh (Incognito Mode)', 'Đọc toàn bộ phần bình luận bên dưới bài đăng'], correct: 0,
+        hint: 'Dùng chính bức ảnh đó để truy nguồn gốc xuất hiện đầu tiên.',
+        explain: 'Reverse Image Search (tìm kiếm hình ảnh ngược) giúp truy ra nguồn gốc, thời điểm và ngữ cảnh ban đầu của bức ảnh.',
+        trap: 'Đọc bình luận dễ bị định hướng bởi tài khoản ảo (bot/seeders).',
+        source: 'Ch.1 tr.71, 74' },
+      { id: 19, module: 'M1', level: 3, q: 'Sinh viên lưu các file đặt tên là Bai_tap_cuoi, Bai_tap_cuoi_cung, Bai_tap_nop_that. Theo nguyên lý LATCH, thói quen này vi phạm chữ cái nào?',
+        options: ['T – Time (Thời gian)', 'L – Location (Vị trí)', 'A – Alphabet (Bảng chữ cái)', 'H – Hierarchy (Phân cấp)'], correct: 0,
+        hint: 'Nên gắn mốc ngày tháng năm như YYYY-MM-DD hoặc số phiên bản v1, v2.',
+        explain: 'Đặt tên "cuoi", "cuoi_cung", "nop_that" không cho biết phiên bản nào mới nhất, vi phạm nguyên lý T – Time (Thời gian) trong LATCH.',
+        trap: 'Một số bạn nhầm sang H – Hierarchy.',
+        source: 'Ch.1 tr.84' },
+      { id: 20, module: 'M1', level: 4, q: 'Điểm khác biệt cốt lõi giữa Misinformation (từ bảng PIDS slide 53) và Fake News (slide 69) là gì?',
+        options: ['Misinformation là thông tin sai lan truyền không có chủ đích gây hại; Fake News là tin bịa đặt có chủ đích định hướng sai và thao túng dư luận', 'Misinformation là tin bịa đặt có chủ đích gây hại; Fake News là tin sai do vô tình chia sẻ nhầm', 'Misinformation chỉ tồn tại dưới dạng video Deepfake; Fake News chỉ là văn bản trên báo lá cải', 'Hai khái niệm hoàn toàn đồng nghĩa trong mọi tài liệu Chương 1'], correct: 0,
+        hint: 'Xét yếu tố "có chủ đích" hay "không có chủ đích".',
+        explain: 'Misinformation là thông tin sai/không chính xác được lan truyền không có chủ đích gây hại; Fake News là tin bịa đặt có chủ đích định hướng sai, thao túng dư luận (mục đích phụ câu traffic quảng cáo).',
+        trap: 'Bẫy đảo ngược định nghĩa giữa Misinformation và Fake News (hoặc nhầm với Disinformation).',
+        source: 'Ch.1 tr.53, 69' },
+      { id: 21, module: 'M1', level: 4, q: 'Copy một bài báo tiếng Anh trên Internet, dùng Google Dịch chuyển sang tiếng Việt rồi đưa thẳng vào tiểu luận mà không ghi nguồn — hành vi này có bị coi là đạo văn không?',
+        options: ['Có — vì dịch thuật không làm thay đổi quyền tác giả của ý tưởng gốc và vẫn bắt buộc ghi nguồn', 'Không — vì ngôn ngữ đã khác so với bản gốc tiếng Anh', 'Không — vì không sao chép nguyên văn câu chữ gốc', 'Không bị đạo văn, chỉ là lỗi trình bày chính tả trích dẫn'], correct: 0,
+        hint: 'Dịch thuật sang ngôn ngữ khác không biến ý tưởng người khác thành của mình.',
+        explain: 'Dịch thuật giữ nguyên ý tưởng và cấu trúc lập luận của tác giả gốc nên bắt buộc phải ghi nguồn khi trích dẫn hoặc diễn giải (paraphrase). Không ghi nguồn vẫn là đạo văn.',
+        trap: 'Rất nhiều sinh viên lầm tưởng "dịch từ tiếng Anh sang tiếng Việt" là an toàn trước kiểm tra đạo văn.',
+        source: 'Ch.1 tr.91–94' },
+      { id: 22, module: 'M1', level: 4, q: 'Phát biểu nào sau đây CHÍNH XÁC khi tổng hợp kiến thức Phần 2–4 Chương 1?',
+        options: ['Chỉ bấm dấu X đỏ đóng trình duyệt trên máy công cộng không kết thúc phiên đăng nhập; Mosaic Plagiarism là cắt ghép nhiều câu từ nhiều nguồn để qua mặt kiểm tra', 'Chế độ Incognito giúp ẩn hoàn toàn hoạt động duyệt web trước nhà mạng (ISP) và quản trị mạng', 'Tỷ lệ cơ cấu tổng 100% luôn ưu tiên dùng biểu đồ đường (Line Chart) thay vì biểu đồ tròn (Pie Chart)', 'Dùng Google Dịch giúp miễn hoàn toàn nghĩa vụ ghi nguồn tài liệu tham khảo'], correct: 0,
+        hint: 'Incognito không ẩn trước ISP; biểu đồ tròn mới hợp cho tỷ lệ cơ cấu 100%.',
+        explain: 'Trên máy công cộng phải bấm Đăng xuất (Sign out) chứ không chỉ đóng cửa sổ X; Mosaic Plagiarism là đạo văn cắt ghép từ nhiều nguồn.',
+        trap: 'Các phương án bẫy đều là những hiểu lầm kinh điển về Incognito và biểu đồ.',
+        source: 'Ch.1 tr.42–43, 90, 97–99' },
+
+      // ===== M2: Chương 2 - Ứng dụng Trí tuệ nhân tạo (14 câu) =====
+      { id: 23, module: 'M2', level: 1, q: 'Mối quan hệ bao hàm đúng từ rộng nhất đến hẹp nhất giữa 4 khái niệm là gì?',
+        options: ['AI ⊃ Học máy (ML) ⊃ Học sâu (DL) ⊃ AI tạo sinh (GenAI)', 'AI ⊃ Học sâu (DL) ⊃ Học máy (ML) ⊃ AI tạo sinh (GenAI)', 'ML ⊃ AI ⊃ DL ⊃ GenAI', 'GenAI ⊃ LLM ⊃ DL ⊃ AI'], correct: 0,
+        hint: 'AI là vòng tròn ngoài cùng, bên trong là ML, rồi đến DL và GenAI.',
+        explain: 'Thứ tự bao hàm từ rộng nhất đến hẹp nhất: Trí tuệ nhân tạo (AI) ⊃ Học máy (ML) ⊃ Học sâu (DL) ⊃ AI tạo sinh (GenAI).',
+        trap: 'Bẫy hay gặp là đảo vị trí ML và DL.',
+        source: 'Ch.2 tr.6' },
+      { id: 24, module: 'M2', level: 1, q: 'Theo định nghĩa "học" của Tom Mitchell (1997) áp dụng cho bài toán lọc thư rác, cặp tương ứng (T, E, P) đúng là?',
+        options: ['T = phân loại thư rác/thư thường; E = hàng nghìn email đã được đánh dấu; P = tỷ lệ phân loại đúng', 'T = tỷ lệ phân loại đúng; E = phân loại thư rác/thư thường; P = hàng nghìn email đã đánh dấu', 'T = hàng nghìn email đã được đánh dấu; E = tỷ lệ phân loại đúng; P = phân loại thư rác/thư thường', 'T = xóa tự động mọi email; E = danh bạ người gửi; P = dung lượng hộp thư'], correct: 0,
+        hint: 'T là Task (nhiệm vụ), E là Experience (kinh nghiệm/dữ liệu), P là Performance (độ đo hiệu suất).',
+        explain: 'Theo Tom Mitchell: T (Task) = phân loại spam/thường; E (Experience) = tập email đã gán nhãn; P (Performance) = tỷ lệ phân loại đúng.',
+        trap: 'Đề thường tráo đổi giữa T, E và P.',
+        source: 'Ch.2 tr.13' },
+      { id: 25, module: 'M2', level: 1, q: 'Đâu là bộ 6 thành phần đầy đủ của một prompt hiệu quả theo slide Chương 2?',
+        options: ['Vai trò (Role), Nhiệm vụ (Task), Chi tiết (Details), Ngữ cảnh (Context), Định dạng & Phong cách (Format & Style), Lưu ý (Note)', 'Vai trò (Role), Nhiệm vụ (Task), Chi tiết (Details), Ngữ cảnh (Context), Định dạng & Phong cách (Format & Style), Chấm điểm (Rubric)', 'Vai trò (Role), Nhiệm vụ (Task), Chi tiết (Details), Ngân sách (Budget), Định dạng & Phong cách (Format & Style), Lưu ý (Note)', 'Vai trò (Role), Mục tiêu (Goal), Chi tiết (Details), Ngữ cảnh (Context), Lập luận (Reasoning), Đánh giá (Eval)'], correct: 0,
+        hint: 'Nhớ cụm cuối cùng là Lưu ý (Note), không phải Chấm điểm hay Ngân sách.',
+        explain: '6 thành phần chuẩn của prompt trong Ch.2: Role, Task, Details, Context, Format & Style, Note.',
+        trap: 'Đề dễ đánh tráo thành phần Note hoặc Context bằng các từ tương tự như Rubric/Budget.',
+        source: 'Ch.2 tr.19' },
+      { id: 26, module: 'M2', level: 2, q: 'Theo dự báo của Gartner (2025) trích dẫn trong Chương 2, tỷ lệ doanh nghiệp tích hợp AI Agent tăng từ năm 2025 đến cuối năm 2026 như thế nào?',
+        options: ['Từ < 5% (2025) lên 40% (cuối 2026), tốc độ tăng trưởng 8×', 'Từ 10% (2025) lên 50% (cuối 2026), tốc độ tăng trưởng 5×', 'Từ < 5% (2025) lên 25% (cuối 2026), tốc độ tăng trưởng 5×', 'Từ 8% (2025) lên 40% (cuối 2026), tốc độ tăng trưởng 5×'], correct: 0,
+        hint: 'Tốc độ tăng trưởng là 8 lần, chạm mốc 40% vào cuối 2026.',
+        explain: 'Dự báo Gartner (2025): tỷ lệ doanh nghiệp tích hợp AI Agent tăng từ dưới 5% năm 2025 lên 40% cuối năm 2026 (gấp 8 lần).',
+        trap: 'Dễ nhầm số 40% này với dự báo việc làm của WEF.',
+        source: 'Ch.2 tr.8' },
+      { id: 27, module: 'M2', level: 2, q: 'Điểm khác biệt quyết định giữa AI Agent (ChatGPT Agent, Claude Code, Manus, Comet) và chatbot truyền thống là gì?',
+        options: ['AI Agent nhận mục tiêu, tự lập kế hoạch nhiều bước và tự thao tác công cụ (duyệt web, chạy mã, gọi API, sửa tệp, gửi email)', 'AI Agent chỉ trả lời nhanh hơn chatbot truyền thống trên cùng một câu hỏi', 'AI Agent chỉ hoạt động ngoại tuyến (offline) mà không cần Internet', 'AI Agent không cần con người can thiệp kể cả ở các quyết định quan trọng có rủi ro cao'], correct: 0,
+        hint: 'Từ khóa cốt lõi là "tự lập kế hoạch nhiều bước và tự thao tác công cụ".',
+        explain: 'Khác với chatbot hỏi–đáp thụ động, AI Agent có thể nhận mục tiêu, tự phân rã kế hoạch nhiều bước và thực thi hành động qua công cụ (duyệt web, chạy code, gọi API, sửa file).',
+        trap: 'Không bao giờ chọn phương án "không cần con người can thiệp ở quyết định quan trọng".',
+        source: 'Ch.2 tr.10' },
+      { id: 28, module: 'M2', level: 2, q: 'Trong bảng so sánh mô hình AI (2026), công cụ nào miễn phí cho sinh viên ĐHBK Đà Nẵng qua Office 365 A1 và cặp mô hình nào là mã nguồn mở?',
+        options: ['Microsoft Copilot; DeepSeek và Llama', 'Microsoft Copilot; Gemini và Claude', 'ChatGPT Plus; DeepSeek và Grok', 'Google Gemini; Claude và Llama'], correct: 0,
+        hint: 'Gói Office 365 gắn với Microsoft Copilot; hai mô hình mã nguồn mở nổi tiếng là DeepSeek và Llama.',
+        explain: 'Sinh viên DUT được miễn phí Microsoft Copilot qua tài khoản Office 365 A1. Cặp mô hình mã nguồn mở là DeepSeek và Llama.',
+        trap: 'Gemini, Claude, ChatGPT và Grok không phải mô hình mã nguồn mở.',
+        source: 'Ch.2 tr.9' },
+      { id: 29, module: 'M2', level: 2, q: 'Bài toán nào thuộc Học không giám sát (Unsupervised Learning)?',
+        options: ['Phân cụm (clustering), giảm chiều dữ liệu và phát hiện bất thường từ dữ liệu không gán nhãn', 'Phân loại ảnh mèo/chó dựa trên tập ảnh đã được gán nhãn sẵn', 'Hồi quy dự báo giá nhà từ dữ liệu lịch sử đã có giá bán', 'Lọc thư rác từ hàng nghìn email đã được đánh dấu spam'], correct: 0,
+        hint: 'Không giám sát nghĩa là dữ liệu KHÔNG có nhãn.',
+        explain: 'Học không giám sát làm việc trên dữ liệu không gán nhãn với các bài toán chính: phân cụm, giảm chiều dữ liệu và phát hiện bất thường.',
+        trap: 'Phân loại, hồi quy và lọc spam có nhãn đều là Học có giám sát (Supervised Learning).',
+        source: 'Ch.2 tr.13' },
+      { id: 30, module: 'M2', level: 3, q: 'Phát biểu nào giải thích đúng cơ chế khiến LLM hay "ảo giác" và cơ chế của các công cụ tạo ảnh/video (Midjourney, Sora, Veo)?',
+        options: ['LLM dự đoán từ tiếp theo theo xác suất nên dễ bịa thông tin nghe hợp lý; tạo ảnh/video dùng mô hình khuếch tán (Diffusion) khử nhiễu dần', 'LLM luôn tra cứu trực tiếp Google Scholar nên chỉ ảo giác khi mất mạng', 'Mô hình khuếch tán (Diffusion) hoạt động bằng cách dự đoán từng từ tiếp theo', 'LLM bị ảo giác chủ yếu do thiết bị người dùng hết dung lượng RAM'], correct: 0,
+        hint: 'LLM dựa trên xác suất từ tiếp theo; tạo ảnh/video dựa trên Diffusion.',
+        explain: 'LLM sinh văn bản bằng cách dự đoán token/từ tiếp theo dựa trên xác suất thống kê nên dễ tạo thông tin giả/trích dẫn bịa (hallucination). Công cụ tạo ảnh/video dùng mô hình khuếch tán (Diffusion) khử nhiễu dần.',
+        trap: 'Dễ nhầm LLM như một công cụ tìm kiếm cơ sở dữ liệu thật.',
+        source: 'Ch.2 tr.14–15, 36' },
+      { id: 31, module: 'M2', level: 3, q: 'Trong quy trình 5 bước nghiên cứu khoa học có AI hỗ trợ (slide 35), nhóm công cụ chuyên dùng cho bước "Tổng quan tài liệu" và cấu trúc chuẩn cho bước "Xây dựng dàn ý" là?',
+        options: ['Consensus, Scispace, Elicit, NotebookLM; cấu trúc IMRAD', 'Midjourney, Suno, Runway; cấu trúc LATCH', 'ElevenLabs, HeyGen, Sora; cấu trúc CRAAP', 'Canva AI, Napkin AI, Gamma; cấu trúc 5W1H'], correct: 0,
+        hint: 'Cấu trúc bài báo khoa học kinh điển là IMRAD.',
+        explain: 'Bước Tổng quan tài liệu dùng Consensus, Scispace, Elicit, NotebookLM. Bước Xây dựng dàn ý theo cấu trúc IMRAD (Introduction, Methods, Results, and Discussion).',
+        trap: 'Tránh nhầm LATCH (tổ chức dữ liệu) hay CRAAP (đánh giá nguồn) với IMRAD.',
+        source: 'Ch.2 tr.35' },
+      { id: 32, module: 'M2', level: 3, q: 'Cần phân tích định tính câu trả lời phỏng vấn/khảo sát mở, phân tích định lượng file Excel/CSV không viết mã, và trực quan hóa ý tưởng — thứ tự 3 công cụ tương ứng là gì?',
+        options: ['AILYZE — Julius AI (hoặc DataGPT/PowerDrill) — Napkin AI', 'Julius AI — AILYZE — Napkin AI', 'Napkin AI — Julius AI — AILYZE', 'AILYZE — Consensus — NotebookLM'], correct: 0,
+        hint: 'Định tính = AILYZE; Định lượng Excel/CSV = Julius AI; Vẽ sơ đồ ý tưởng = Napkin AI.',
+        explain: 'Thứ tự chuẩn: AILYZE (phân tích định tính), Julius AI / DataGPT / PowerDrill (phân tích định lượng bảng tính không code), Napkin AI (trực quan hóa ý tưởng thành sơ đồ).',
+        trap: 'Đề hay đảo vị trí giữa AILYZE và Julius AI.',
+        source: 'Ch.2 tr.37' },
+      { id: 33, module: 'M2', level: 3, q: 'Trong "5 nguyên tắc vàng khi dùng AI hỗ trợ học tập", hai nguyên tắc Layer Approach và Cultural Bridge lần lượt có nghĩa là gì?',
+        options: ['Kết hợp nhiều công cụ AI theo từng lớp nhiệm vụ; dùng AI làm cầu nối hiểu bối cảnh thay vì sao chép máy móc', 'Chỉ dùng duy nhất 1 công cụ AI cho mọi việc; luôn dịch tài liệu sang tiếng Anh trước', 'Hỏi AI càng nhiều lần càng tốt; giao toàn bộ bài tập nhóm cho AI làm', 'Tắt toàn bộ gợi ý của AI; chỉ sử dụng nguồn tài liệu in giấy'], correct: 0,
+        hint: 'Layer = từng lớp; Bridge = cầu nối.',
+        explain: 'Layer Approach là kết hợp nhiều công cụ AI theo từng lớp công việc; Cultural Bridge là dùng AI làm cầu nối giúp hiểu ngữ cảnh, văn hóa thay vì copy máy móc.',
+        trap: 'Không chọn phương án "chỉ dùng 1 AI duy nhất".',
+        source: 'Ch.2 tr.33' },
+      { id: 34, module: 'M2', level: 4, q: 'Một sinh viên tải bảng điểm có đầy đủ họ tên, MSSV lên chatbot công khai, sau đó nhờ AI viết 100% bài tiểu luận, sửa vài từ rồi nộp mà không ghi chú. Sinh viên đã vi phạm những nguyên tắc đạo đức nào?',
+        options: ['Vi phạm cả 3 nguyên tắc: Minh bạch (Transparency), Trung thực học thuật (Academic Integrity) và Tôn trọng quyền riêng tư (Privacy)', 'Chỉ vi phạm Minh bạch và Trung thực học thuật, không vi phạm Quyền riêng tư', 'Chỉ vi phạm Quyền riêng tư do tải bảng điểm lên mạng', 'Không vi phạm vì sinh viên đã tự sửa lại vài từ trước khi nộp'], correct: 0,
+        hint: 'Có dữ liệu cá nhân (bảng điểm) + AI viết 100% + không ghi chú.',
+        explain: 'Tải họ tên/MSSV lên chatbot công khai vi phạm Privacy; để AI viết 100% rồi nộp như bài mình vi phạm Academic Integrity; không khai báo việc dùng AI vi phạm Transparency.',
+        trap: 'Sửa vài từ không giúp hợp thức hóa hành vi gian lận học thuật.',
+        source: 'Ch.2 tr.45, 47' },
+      { id: 35, module: 'M2', level: 4, q: 'Theo báo cáo WEF Future of Jobs Report (2025) trích dẫn ở Chương 2, dự báo tác động của AI/công nghệ đến việc làm toàn cầu năm 2030 là?',
+        options: ['+170 triệu việc làm mới, -92 triệu việc làm mất đi (tăng ròng ~78 triệu), 22% tổng số việc làm chịu tác động', '+92 triệu việc làm mới, -170 triệu việc làm mất đi (giảm ròng 78 triệu), 22% việc làm chịu tác động', '+170 triệu việc làm mới, -92 triệu việc làm mất đi, 40% tổng số việc làm chịu tác động', '+100 triệu việc làm mới, -50 triệu việc làm mất đi, 30% tổng số việc làm chịu tác động'], correct: 0,
+        hint: '170 − 92 = 78 triệu việc làm tăng ròng; tỷ lệ chịu tác động là 22%.',
+        explain: 'WEF Future of Jobs Report (2025) dự báo đến năm 2030: +170 triệu việc làm mới, -92 triệu việc làm mất đi (tăng ròng ~78 triệu), 22% việc làm toàn cầu chịu tác động.',
+        trap: 'Bẫy cực hiểm: đổi 22% thành 40% (40% là con số dự báo AI Agent của Gartner!).',
+        source: 'Ch.2 tr.8, 43' },
+      { id: 36, module: 'M2', level: 4, q: 'Xét câu prompt: "Bạn là giảng viên môn Nhập môn lập trình. Hãy giải thích khái niệm vòng lặp for bằng Python cho người chưa từng lập trình. Trình bày theo từng bước, dùng ví dụ in số 1–5 kèm mã có chú thích. Tránh thuật ngữ khó, dưới 200 từ." Cụm "Tránh thuật ngữ khó, dưới 200 từ." thuộc thành phần nào?',
+        options: ['Lưu ý (Note)', 'Định dạng & Phong cách (Format & Style)', 'Ngữ cảnh (Context)', 'Nhiệm vụ (Task)'], correct: 0,
+        hint: 'Những ràng buộc, điều cần tránh hoặc giới hạn số từ thuộc phần cuối cùng.',
+        explain: '"Trình bày theo từng bước, kèm mã có chú thích" là Format & Style; còn các ràng buộc/hạn chế ("Tránh thuật ngữ khó, dưới 200 từ") thuộc thành phần Lưu ý (Note).',
+        trap: 'Rất dễ chọn nhầm sang Format & Style.',
+        source: 'Ch.2 tr.19, 22' },
+
+      // ===== M3: Chương 3 - Giao tiếp & Hợp tác số (12 câu) =====
+      { id: 37, module: 'M3', level: 1, q: 'Giao tiếp số khắc phục sự thiếu hụt tín hiệu phi ngôn ngữ (cử chỉ, nét mặt) của giao tiếp truyền thống chủ yếu bằng cách nào?',
+        options: ['Dùng từ viết tắt (btw, lol), biểu tượng cảm xúc (emoji) hoặc đánh vần theo âm thanh', 'Tăng kích thước phông chữ lên thật lớn trong mọi email', 'Chỉ dùng toàn chữ in hoa để nhấn mạnh cảm xúc', 'Gửi càng nhiều tin nhắn rời rạc càng tốt'], correct: 0,
+        hint: 'Nhớ cách người dùng thêm sắc thái vui/buồn trong tin nhắn văn bản.',
+        explain: 'Trong giao tiếp số, thiếu hụt cử chỉ và nét mặt được bù đắp bằng emoji/biểu tượng cảm xúc, từ viết tắt (btw, lol) hoặc đánh vần theo âm thanh.',
+        trap: 'Dùng toàn chữ in hoa trên mạng thường bị hiểu là đang quát mắng!',
+        source: 'Ch.3 tr.4' },
+      { id: 38, module: 'M3', level: 1, q: 'Ba loại Danh tính số (Digital Identity) cơ bản được phân loại trong Chương 3 là gì?',
+        options: ['Giao dịch, Xã hội, Nghề nghiệp', 'Học thuật, Tài chính, Giải trí', 'Chủ động, Thụ động, Ẩn danh', 'Công khai, Riêng tư, Nội bộ'], correct: 0,
+        hint: 'Gồm danh tính khi mua bán/ngân hàng, trên mạng xã hội và trong công việc.',
+        explain: 'Chương 3 phân loại 3 dạng Danh tính số: Giao dịch (Transactional), Xã hội (Social) và Nghề nghiệp (Professional).',
+        trap: 'Đừng nhầm Chủ động/Thụ động (đó là phân loại Dấu chân số!).',
+        source: 'Ch.3 tr.10' },
+      { id: 39, module: 'M3', level: 2, q: 'Phát biểu nào phân biệt chính xác giữa Danh tính số và Uy tín số?',
+        options: ['Danh tính số trả lời "Bạn là ai trên mạng?" (chủ động kiểm soát); Uy tín số trả lời "Người khác nghĩ gì về bạn?" (bị động do cộng đồng/hệ thống đánh giá)', 'Danh tính số là bị động do cộng đồng đánh giá; Uy tín số là chủ động do bạn tự thiết lập', 'Danh tính số chỉ có trên LinkedIn; Uy tín số chỉ có trên Facebook', 'Hai khái niệm hoàn toàn giống nhau và thay thế được cho nhau'], correct: 0,
+        hint: 'Danh tính = tự xây (chủ động); Uy tín = người khác nhìn nhận (bị động).',
+        explain: 'Danh tính số do cá nhân chủ động xây dựng và kiểm soát ("Bạn là ai?"); Uy tín số hình thành bị động từ đánh giá của cộng đồng/hệ thống ("Người khác nghĩ gì về bạn?").',
+        trap: 'Đề thường đảo ngược hai vế chủ động và bị động.',
+        source: 'Ch.3 tr.11' },
+      { id: 40, module: 'M3', level: 2, q: 'Trường hợp nào sau đây là Dấu chân số thụ động?',
+        options: ['Lịch sử duyệt web, địa chỉ IP và vị trí địa lý bị hệ thống thu thập âm thầm', 'Ảnh đại diện bạn tự đăng tải lên Facebook cá nhân', 'Email bạn chủ động gửi cho giảng viên hướng dẫn', 'Bình luận công khai bạn viết dưới một bài báo mạng'], correct: 0,
+        hint: 'Thụ động là dữ liệu được ghi lại mà bạn không chủ động đăng tải.',
+        explain: 'Lịch sử duyệt web, địa chỉ IP, cookie và vị trí địa lý được hệ thống thu thập âm thầm là Dấu chân số thụ động (Passive Digital Footprint).',
+        trap: 'Ảnh đăng, email gửi và bình luận đều là Dấu chân số chủ động.',
+        source: 'Ch.3 tr.9' },
+      { id: 41, module: 'M3', level: 2, q: 'Nền tảng họp trực tuyến nào có thế mạnh chia nhóm nhỏ (Breakout room) và bảng trắng nhưng phiên bản miễn phí bị giới hạn 40 phút?',
+        options: ['Zoom', 'Google Meet', 'Microsoft Teams', 'Slack'], correct: 0,
+        hint: 'Giới hạn 40 phút nhóm là đặc trưng kinh điển của gói miễn phí nền tảng này.',
+        explain: 'Zoom nổi bật với Breakout room và bảng trắng nhưng gói miễn phí giới hạn 40 phút cho cuộc họp nhóm.',
+        trap: 'Google Meet miễn phí giới hạn 60 phút cho họp nhóm.',
+        source: 'Ch.3 tr.24' },
+      { id: 42, module: 'M3', level: 2, q: 'Trong 3 mức phân quyền tài liệu đám mây (Viewer, Commenter, Editor), quyền Commenter cho phép làm gì?',
+        options: ['Thêm chú thích/nhận xét bên lề nhưng không làm thay đổi văn bản gốc', 'Chỉnh sửa và xóa trực tiếp nội dung văn bản gốc', 'Chia sẻ lại tài liệu cho người khác với quyền Editor', 'Chỉ đọc nội dung và không được để lại bình luận nào'], correct: 0,
+        hint: 'Comment = nhận xét/chú thích.',
+        explain: 'Quyền Commenter cho phép đọc và thêm nhận xét/đề xuất bên lề mà không thay đổi trực tiếp nội dung gốc của tài liệu.',
+        trap: 'Chỉ Editor mới có quyền sửa/xóa trực tiếp.',
+        source: 'Ch.3 tr.28' },
+      { id: 43, module: 'M3', level: 3, q: 'Sắp xếp đúng thứ tự 5 bước xây dựng uy tín số (slide 13 Chương 3)?',
+        options: ['Chọn lọc tài khoản → Định vị bản thân → Sáng tạo giá trị → Duy trì thái độ tích cực → Xây dựng mạng lưới (Networking)', 'Định vị bản thân → Chọn lọc tài khoản → Sáng tạo giá trị → Xây dựng mạng lưới → Duy trì thái độ tích cực', 'Xây dựng mạng lưới → Chọn lọc tài khoản → Định vị bản thân → Sáng tạo giá trị → Duy trì thái độ tích cực', 'Chọn lọc tài khoản → Sáng tạo giá trị → Định vị bản thân → Duy trì thái độ tích cực → Xây dựng mạng lưới'], correct: 0,
+        hint: 'Dọn dẹp/chọn lọc tài khoản trước, kết thúc bằng mở rộng Networking.',
+        explain: 'Thứ tự 5 bước: (1) Chọn lọc tài khoản → (2) Định vị bản thân → (3) Sáng tạo giá trị → (4) Duy trì thái độ tích cực → (5) Xây dựng mạng lưới (Networking).',
+        trap: 'Bẫy đảo bước 2 & 3 hoặc đưa Networking lên đầu.',
+        source: 'Ch.3 tr.13' },
+      { id: 44, module: 'M3', level: 3, q: 'Trong quy trình 4 bước báo cáo bài đăng vi phạm (Report) trên mạng xã hội, thao tác an toàn nào được khuyến nghị làm TRƯỚC KHI gửi báo cáo?',
+        options: ['Chụp lại ảnh màn hình làm bằng chứng', 'Bình luận tranh luận trực tiếp với người đăng bài', 'Chia sẻ bài đăng đó vào nhóm lớp để mọi người cùng thấy', 'Công khai họ tên, số điện thoại người vi phạm lên diễn đàn'], correct: 0,
+        hint: 'Lưu bằng chứng trước khi bài viết có thể bị xóa hoặc chỉnh sửa.',
+        explain: 'Cần chụp ảnh màn hình làm bằng chứng trước khi gửi báo cáo vi phạm (Report), tránh tranh cãi trực tiếp hay lan truyền bài xấu.',
+        trap: 'Chia sẻ hay công khai thông tin cá nhân người khác có thể khiến bạn tự vi phạm pháp luật.',
+        source: 'Ch.3 tr.17' },
+      { id: 45, module: 'M3', level: 3, q: 'Trong kịch bản nhóm làm tiểu luận (slide 30), sau khi 4 thành viên cùng soạn bằng quyền Editor trên Google Docs, quy trình nộp bài an toàn cho giảng viên là?',
+        options: ['Xuất file sang PDF, tải lên Drive và cấp quyền Viewer (Chỉ xem)', 'Gửi đường link quyền Editor cho cả lớp cùng kiểm tra', 'Gửi file .docx qua nhóm chat Zalo để tránh bị trôi tin', 'Cấp quyền Commenter qua link công khai kèm ảnh CCCD'], correct: 0,
+        hint: 'Bản nộp cuối cùng cần cố định định dạng và chỉ cho xem.',
+        explain: 'Để tránh bị vô tình chỉnh sửa và lỗi định dạng, cần xuất file sang PDF, tải lên Drive và cấp quyền Viewer (Chỉ xem) cho giảng viên.',
+        trap: 'Không bao giờ cấp quyền Editor cho bản nộp chính thức.',
+        source: 'Ch.3 tr.30' },
+      { id: 46, module: 'M3', level: 3, q: 'Bộ công cụ nào thuộc hoàn toàn nhóm công cụ Đồng sáng tạo (Co-creation) trong phân loại 3 nhóm hợp tác số (slide 45–47)?',
+        options: ['Google Docs, Google Sheets, Quip, ConceptBoard, Canva', 'Trello, Asana, Jira, Milanote, Google Docs', 'Slack, WebEx, GoToMeeting, Canva, Google Sheets', 'Zoom, Microsoft Teams, Google Meet, Jira, Quip'], correct: 0,
+        hint: 'Loại trừ các công cụ quản lý dự án (Trello/Asana/Jira) và công cụ họp/chat (Slack/WebEx/Zoom).',
+        explain: 'Nhóm Đồng sáng tạo (Co-creation) gồm: Google Docs, Google Sheets, Quip, ConceptBoard, Canva. (Trello/Asana/Jira là Quản lý dự án; Slack/WebEx là Giao tiếp).',
+        trap: 'Đề thường trộn lẫn 1–2 công cụ quản lý dự án vào đáp án.',
+        source: 'Ch.3 tr.45–47' },
+      { id: 47, module: 'M3', level: 4, q: 'Theo 9 Quy chuẩn ứng xử trực tuyến của Đại học Kent (slide 7 Chương 3), quy chuẩn nào sau đây THỰC SỰ CÓ trong danh sách?',
+        options: ['Giữ dung lượng các tệp đính kèm ở mức nhỏ nhất', 'Luôn bật camera trong mọi cuộc họp trực tuyến', 'Dùng mật khẩu có độ dài tối thiểu 16 ký tự', 'Chỉ phản hồi email công việc trong vòng đúng 12 giờ'], correct: 0,
+        hint: 'Liên quan đến việc gửi tệp đính kèm sao cho lịch sự và không gây quá tải hộp thư.',
+        explain: 'Trong 9 quy chuẩn của ĐH Kent (slide 7 Ch.3) có quy tắc "Giữ dung lượng các tệp đính kèm ở mức nhỏ nhất". Các phương án còn lại không có trong danh sách.',
+        trap: 'Những quy tắc nghe hợp lý như "bật camera" hay "16 ký tự" là bẫy ngoài danh sách Kent.',
+        source: 'Ch.3 tr.7' },
+      { id: 48, module: 'M3', level: 4, q: 'Khi đồng đội (bạn A) viết phần Word bị lạc đề, cách phản hồi số đạt EQ cao & định nghĩa đúng của WBS (AI gợi ý phân chia dự án) là?',
+        options: ['Dùng tính năng Comment trực tiếp vào đoạn văn lỗi trên Google Docs với lời góp ý xây dựng; WBS (Work Breakdown Structure) là sơ đồ phân rã công việc', 'Nhắn thẳng vào group chat chung để cả nhóm giám sát; WBS là Web Backup System', 'Tự ý xóa toàn bộ phần của bạn A rồi viết lại; WBS là Work Balance Sheet', 'Gửi email phê bình gay gắt kèm CC giảng viên; WBS là Weekly Business Schedule'], correct: 0,
+        hint: 'Phản hồi tinh tế trực tiếp vào vị trí cần sửa, tránh làm mất mặt trước tập thể.',
+        explain: 'Góp ý bằng Comment trực tiếp trên đoạn văn bản với thái độ xây dựng thể hiện EQ cao; WBS là viết tắt của Work Breakdown Structure (sơ đồ phân rã công việc).',
+        trap: 'Nhầm viết tắt WBS sang Web Backup System.',
+        source: 'Ch.3 tr.43, 49–50' },
+
+      // ===== M4: Chương 4 - Sáng tạo nội dung số (10 câu) =====
+      { id: 49, module: 'M4', level: 1, q: 'Quy trình sáng tạo nội dung số chuẩn trong Chương 4 gồm bao nhiêu bước và bước cuối cùng (bước 8) là gì?',
+        options: ['8 bước — bước cuối là Đo lường và phân tích', '6 bước — bước cuối là Phân phối nội dung', '8 bước — bước cuối là Sản xuất và tối ưu hóa', '5 bước — giống quy trình nghiên cứu khoa học'], correct: 0,
+        hint: 'Sau khi đăng tải/phân phối xong cần theo dõi hiệu quả.',
+        explain: 'Quy trình sáng tạo nội dung số gồm 8 bước, kết thúc bằng bước 8: Đo lường và phân tích.',
+        trap: 'Dễ nhầm sang 6 bước hoặc dừng ở bước Sản xuất/Phân phối.',
+        source: 'Ch.4 tr.9' },
+      { id: 50, module: 'M4', level: 1, q: 'Trong 4 loại hình nội dung số (slide 8), định dạng tệp hình ảnh nào là đồ họa Vector?',
+        options: ['.svg', '.png', '.jpg / .jpeg', '.webp'], correct: 0,
+        hint: 'Phóng to vô hạn không bị vỡ hạt.',
+        explain: '.svg (Scalable Vector Graphics) là định dạng đồ họa Vector. Các định dạng .png, .jpg/.jpeg, .webp là ảnh Raster (điểm ảnh).',
+        trap: 'Nhiều bạn nhầm .png (nền trong suốt) là vector.',
+        source: 'Ch.4 tr.8' },
+      { id: 51, module: 'M4', level: 2, q: 'Phát biểu nào đúng về phạm vi bảo hộ của Quyền tác giả (Bản quyền)?',
+        options: ['Bảo hộ tác phẩm gốc (hình thức thể hiện), KHÔNG bảo hộ ý tưởng', 'Bảo hộ cả ý tưởng trừu tượng lẫn tác phẩm gốc hoàn chỉnh', 'Chỉ bảo hộ tác phẩm được in thành sách giấy truyền thống', 'Chỉ áp dụng bảo hộ nếu tác giả đã đăng ký trước trên mạng xã hội'], correct: 0,
+        hint: 'Bản quyền chỉ bảo vệ thứ đã được thể hiện ra, không bảo vệ suy nghĩ chưa thể hiện.',
+        explain: 'Quyền tác giả bảo hộ hình thức thể hiện cụ thể của tác phẩm gốc, KHÔNG bảo hộ ý tưởng thuần túy.',
+        trap: 'Bẫy phổ biến là chọn "bảo hộ cả ý tưởng lẫn tác phẩm gốc".',
+        source: 'Ch.4 tr.11' },
+      { id: 52, module: 'M4', level: 2, q: 'Theo quy trình 3 bước nghiên cứu AI ở slide 17 Chương 4, thứ tự kết hợp 3 công cụ nào được khuyến nghị?',
+        options: ['Perplexity AI (tìm kiếm có trích dẫn xác minh) → Gemini (động não mở rộng ý tưởng) → Claude (chuẩn hóa cấu trúc thành dàn ý)', 'Gemini → Perplexity AI → Claude', 'Claude → Gemini → Perplexity AI', 'Perplexity AI → Claude → Gemini'], correct: 0,
+        hint: 'Tìm nguồn xác minh trước (Perplexity) → Mở rộng (Gemini) → Chuẩn hóa dàn ý (Claude).',
+        explain: 'Thứ tự 3 bước: Perplexity AI (tìm thông tin kèm trích dẫn) → Gemini (động não mở rộng ý tưởng) → Claude (chuẩn hóa cấu trúc thành dàn ý).',
+        trap: 'Đề hay đảo vị trí giữa Gemini và Claude.',
+        source: 'Ch.4 tr.17' },
+      { id: 53, module: 'M4', level: 2, q: 'Trong tư duy Vibe Coding (slide 23), người sáng tạo đóng vai trò gì?',
+        options: ['Tổng đạo diễn tư duy ("điều khiển dàn nhạc điện tử"), thiết lập ngữ cảnh, dẫn dắt bằng chuỗi câu lệnh lũy tiến và kiểm định sản phẩm cuối', 'Người gõ tay thủ công từng dòng mã mà không dùng bất kỳ AI nào', 'Giao phó 100% dự án cho AI tự chạy mà không cần kiểm định đầu ra', 'Chỉ sử dụng công cụ thiết kế kéo thả đồ họa tĩnh'], correct: 0,
+        hint: 'Con người làm nhạc trưởng định hướng và kiểm định.',
+        explain: 'Trong Vibe Coding, người sáng tạo đóng vai trò tổng đạo diễn tư duy, cung cấp ngữ cảnh, dẫn dắt AI qua chuỗi prompt lũy tiến và kiểm định sản phẩm cuối cùng.',
+        trap: 'Không bao giờ bỏ qua khâu kiểm định của con người.',
+        source: 'Ch.4 tr.23' },
+      { id: 54, module: 'M4', level: 3, q: 'Ghép đúng cấp độ người dùng và công cụ AI thiết kế hình ảnh / tạo video ảo (slide 25–26): Canva AI, Midjourney, Stable Diffusion, HeyGen?',
+        options: ['Canva AI (không chuyên) — Midjourney (bán chuyên, đồng nhất thị giác) — Stable Diffusion (chuyên gia) — HeyGen (người đại diện ảo khớp khẩu hình)', 'Canva AI (chuyên gia) — Midjourney (không chuyên) — Stable Diffusion (bán chuyên) — HeyGen (chỉnh âm thanh)', 'Midjourney (không chuyên) — Canva AI (bán chuyên) — HeyGen (chuyên gia) — Stable Diffusion (tạo slide)', 'Canva AI (không chuyên) — Stable Diffusion (bán chuyên) — Midjourney (chuyên gia) — HeyGen (lập trình)'], correct: 0,
+        hint: 'Stable Diffusion cần tinh chỉnh sâu cho chuyên gia; HeyGen chuyên avatar nói chuyện khớp môi.',
+        explain: 'Canva AI cho người không chuyên; Midjourney cho bán chuyên cần đồng nhất thị giác; Stable Diffusion cho chuyên gia; HeyGen tạo người đại diện ảo (avatar) khớp khẩu hình.',
+        trap: 'Dễ đảo giữa Midjourney và Stable Diffusion.',
+        source: 'Ch.4 tr.25–26' },
+      { id: 55, module: 'M4', level: 3, q: 'Theo bảng 3 mức độ can thiệp của AI & quy chuẩn gắn nhãn (slide 13), nếu bạn dùng AI tạo phần nền cho ảnh rồi tự ghép chủ thể và chỉnh sửa, bạn cần gắn nhãn ở mức nào?',
+        options: ['Mức AI tạo sinh một phần (AI Partial Generation) — ghi chú ở phần mô tả (vd: "Hỗ trợ bởi AI")', 'Mức hỗ trợ bởi AI (AI Support) — hoàn toàn không cần gắn nhãn', 'Mức AI tạo sinh toàn phần (Full AI) — bắt buộc đóng dấu watermark đè lên ảnh', 'Không được phép sử dụng dưới mọi hình thức'], correct: 0,
+        hint: 'AI chỉ tạo một phần (nền) chứ không tạo toàn bộ bức ảnh.',
+        explain: 'Trường hợp AI tạo nền rồi con người tự ghép chủ thể và chỉnh sửa thuộc mức AI tạo sinh một phần (AI Partial Generation), cần ghi chú ở phần mô tả như "Hỗ trợ bởi AI".',
+        trap: 'Bẫy nhầm giữa yêu cầu của AI Support (không nhãn) và Full AI (watermark trực quan).',
+        source: 'Ch.4 tr.13' },
+      { id: 56, module: 'M4', level: 4, q: 'Một bộ giáo trình được phát hành theo giấy phép Creative Commons BY-NC-SA. Hành vi nào sau đây VI PHẠM giấy phép?',
+        options: ['Chỉnh sửa bổ sung giáo trình rồi bán thương mại để thu lợi nhuận', 'Ghi công tác giả và chia sẻ nguyên bản miễn phí cho sinh viên', 'Chỉnh sửa phi thương mại, ghi công tác giả và gắn lại đúng giấy phép CC BY-NC-SA', 'Tải về in ấn miễn phí phục vụ học tập cá nhân có ghi tên tác giả'], correct: 0,
+        hint: 'NC = NonCommercial (Phi thương mại).',
+        explain: 'BY-NC-SA yêu cầu ghi công (BY), phi thương mại (NC) và chia sẻ cùng giấy phép (SA). Việc bán thương mại để thu lợi nhuận vi phạm trực tiếp điều kiện NC.',
+        trap: 'Đọc kỹ câu hỏi tìm hành vi VI PHẠM.',
+        source: 'Ch.4 tr.12' },
+      { id: 57, module: 'M4', level: 4, q: 'Một tấm ảnh mang giấy phép CC BY-ND. Một CLB sinh viên cắt cúp ảnh, đổi màu nền và chèn logo CLB cho sự kiện phi lợi nhuận có ghi tên tác giả gốc. Hành động này đúng hay sai?',
+        options: ['Sai — vi phạm điều kiện ND (NoDerivatives / Không phái sinh: không được chỉnh sửa hay tạo tác phẩm phái sinh)', 'Đúng — vì sự kiện của CLB hoàn toàn phi lợi nhuận', 'Đúng — vì CLB đã ghi rõ tên tác giả gốc của bức ảnh', 'Chỉ sai nếu CLB bán ảnh đó để thu tiền'], correct: 0,
+        hint: 'ND nghĩa là phải giữ nguyên bản, không được chỉnh sửa cắt cúp.',
+        explain: 'Điều kiện ND (NoDerivatives / Không phái sinh) cấm chỉnh sửa, cắt cúp, đổi màu hay chèn logo làm biến đổi tác phẩm gốc — kể cả dùng phi lợi nhuận và có ghi công.',
+        trap: 'Cái bẫy "phi lợi nhuận + có ghi công" khiến rất nhiều thí sinh chọn Đúng.',
+        source: 'Ch.4 tr.12' },
+      { id: 58, module: 'M4', level: 4, q: 'Xét Mô hình 3 tầng đa phương tiện (slide 24) và câu "Nội dung sáng tạo luôn luôn chính xác tuyệt đối" (xuất hiện trên slide 17), nhận định phản biện nào đúng?',
+        options: ['Mô hình 3 tầng là Người (Định hướng) → AI (Tạo sinh) → Người (Biên tập kiểm định); câu "luôn chính xác tuyệt đối" là SAI vì slide 18 ngay sau cảnh báo AI có thể ảo tưởng, rập khuôn, thiếu văn hóa bản địa', 'Mô hình 3 tầng là AI → AI → Người; câu "luôn chính xác tuyệt đối" là ĐÚNG nếu dùng Perplexity', 'Mô hình 3 tầng là Người → Người → AI; AI không bao giờ tạo nội dung rập khuôn', 'Cả slide 17 và slide 18 đều khẳng định AI luôn chính xác tuyệt đối'], correct: 0,
+        hint: 'Luôn có con người ở cả đầu vào (định hướng) và đầu ra (kiểm định).',
+        explain: 'Slide 17 có câu "luôn chính xác tuyệt đối" mâu thuẫn với cảnh báo ảo giác/rập khuôn ngay ở slide 18. Quy trình đúng theo mô hình 3 tầng là Người (Định hướng) → AI (Tạo sinh) → Người (Biên tập kiểm định).',
+        trap: 'Câu hỏi kiểm tra trực tiếp khả năng phát hiện mâu thuẫn giữa slide 17 và 18.',
+        source: 'Ch.4 tr.17–18, 24' },
+
+      // ===== M5: Chương 5 - Giải quyết vấn đề dùng công nghệ số (14 câu) =====
+      { id: 59, module: 'M5', level: 1, q: 'Bốn công nghệ nền tảng của chuyển đổi số nêu ở Chương 5 (slide 6) là gì?',
+        options: ['AI, Big Data, Cloud Computing, IoT', 'AI, Big Data, Cloud Computing, Blockchain', 'AI, VR/AR, Cloud Computing, IoT', 'Big Data, 5G, Blockchain, Robotics'], correct: 0,
+        hint: 'Bốn trụ cột ABCD/IoT quen thuộc không gồm Blockchain hay VR/AR trong slide này.',
+        explain: '4 công nghệ nền tảng của chuyển đổi số theo slide 6 Ch.5: AI, Big Data, Cloud Computing và IoT.',
+        trap: 'Đề hay thay IoT bằng Blockchain hoặc thay Big Data bằng VR/AR.',
+        source: 'Ch.5 tr.6' },
+      { id: 60, module: 'M5', level: 1, q: 'Hệ điều hành thuộc nhóm phần mềm nào và gồm 5 chức năng cốt lõi nào?',
+        options: ['Phần mềm hệ thống — quản lý CPU, bộ nhớ, tệp & thư mục, thiết bị ngoại vi, cung cấp giao diện người dùng', 'Phần mềm ứng dụng — soạn thảo văn bản, trình chiếu, lập trình và duyệt web', 'Phần mềm hệ thống — tự động sửa chữa các hư hỏng vật lý của bộ nguồn (PSU)', 'Phần mềm tiện ích — chỉ dùng để nén tệp và quét virus'], correct: 0,
+        hint: 'Hệ điều hành là phần mềm hệ thống làm trung gian giữa phần cứng và người dùng.',
+        explain: 'Hệ điều hành là Phần mềm hệ thống với 5 chức năng: quản lý CPU, bộ nhớ, tệp & thư mục, thiết bị ngoại vi và cung cấp giao diện người dùng.',
+        trap: 'Không bao giờ chọn phần mềm tự sửa lỗi phần cứng PSU.',
+        source: 'Ch.5 tr.10' },
+      { id: 61, module: 'M5', level: 1, q: 'Trong Google Sheets, khi đang đặt con trỏ tại A1 trong thanh công thức, nhấn phím F4 liên tiếp lần 1, 2, 3, 4 sẽ chuyển đổi địa chỉ theo thứ tự nào?',
+        options: ['$A$1 → A$1 → $A1 → A1', '$A$1 → $A1 → A$1 → A1', 'A$1 → $A1 → $A$1 → A1', '$A1 → A$1 → $A$1 → A1'], correct: 0,
+        hint: 'Khóa cả hai → khóa dòng (số 1) → khóa cột (chữ A) → mở khóa.',
+        explain: 'Nhấn F4 xoay vòng địa chỉ theo đúng thứ tự: $A$1 (tuyệt đối) → A$1 (cố định dòng) → $A1 (cố định cột) → A1 (tương đối).',
+        trap: 'Cực nhiều bạn đảo nhầm lần 2 ($A1) và lần 3 (A$1).',
+        source: 'Ch.5 tr.33' },
+      { id: 62, module: 'M5', level: 2, q: 'Máy tính bật lên có đèn nguồn sáng, quạt CPU quay bình thường nhưng màn hình báo "No Signal". Nguyên nhân nào dưới đây ÍT KHẢ NĂNG NHẤT?',
+        options: ['Hỏng hoàn toàn bộ nguồn (PSU) hoặc ổ cắm mất điện', 'Cáp kết nối VGA / HDMI / DisplayPort bị lỏng hoặc hỏng', 'Thanh RAM bị lỏng hoặc tiếp xúc kém', 'Card đồ họa hoặc màn hình gặp sự cố'], correct: 0,
+        hint: 'Đèn nguồn sáng và quạt CPU vẫn quay chứng tỏ đang có điện cấp.',
+        explain: 'Vì đèn sáng và quạt vẫn quay nên ổ cắm vẫn có điện và bộ nguồn chưa hỏng hoàn toàn. Các nguyên nhân No Signal thường là cáp màn hình, RAM hoặc VGA.',
+        trap: 'Đọc kỹ từ khóa "ÍT KHẢ NĂNG NHẤT".',
+        source: 'Ch.5 tr.11' },
+      { id: 63, module: 'M5', level: 2, q: 'Khi xử lý lỗi Wi-Fi kết nối nhưng không có Internet / không nhận IP trên Windows, cặp DNS (Google / Cloudflare) và cặp lệnh làm mới IP đúng là?',
+        options: ['Google 8.8.8.8 / 8.8.4.4; Cloudflare 1.1.1.1 / 1.0.0.1; lệnh ipconfig /release rồi ipconfig /renew', 'Google 8.8.8.8 / 1.0.0.1; Cloudflare 1.1.1.1 / 8.8.4.4; lệnh ipconfig /reset', 'Google 8.8.8.8 / 8.8.8.4; Cloudflare 1.1.1.1 / 1.1.0.0; lệnh netsh /renew', 'Google 4.4.4.4 / 8.8.8.8; Cloudflare 1.0.0.1 / 1.1.1.1; lệnh ipconfig /flush'], correct: 0,
+        hint: 'Release (nhả IP cũ) rồi Renew (xin IP mới).',
+        explain: 'DNS chuẩn: Google (8.8.8.8 / 8.8.4.4), Cloudflare (1.1.1.1 / 1.0.0.1). Lệnh làm mới IP trên Windows là ipconfig /release rồi ipconfig /renew.',
+        trap: 'Bẫy hay trộn lẫn 8.8.8.8 với 1.0.0.1 hoặc bịa lệnh ipconfig /reset.',
+        source: 'Ch.5 tr.12' },
+      { id: 64, module: 'M5', level: 2, q: 'Trong slide phân loại phần cứng (tr.9) và tìm kiếm Web (tr.24), "máy quét" (scanner), "máy chiếu" (projector) thuộc nhóm nào, và công cụ tìm kiếm bảo mật nào được liệt kê cạnh Google, Bing?',
+        options: ['Máy quét = Input, Máy chiếu = Output; DuckDuckGo', 'Máy quét = Output, Máy chiếu = Input; DuckDuckGo', 'Máy quét = Input, Máy chiếu = Output; Cốc Cốc', 'Máy quét = Output, Máy chiếu = Output; Yahoo'], correct: 0,
+        hint: 'Quét ảnh giấy đưa vào máy tính (Input); chiếu hình ảnh ra màn (Output).',
+        explain: 'Máy quét (scanner) là thiết bị nhập (Input), máy chiếu (projector) là thiết bị xuất (Output). Công cụ tìm kiếm chú trọng quyền riêng tư là DuckDuckGo.',
+        trap: 'Đừng nhầm chiều dữ liệu của máy quét.',
+        source: 'Ch.5 tr.9, 24' },
+      { id: 65, module: 'M5', level: 2, q: 'Ghép đúng chuyên ngành của 2 CSDL học thuật và chức năng công cụ nghiên cứu ở Chương 5: IEEE Xplore, ACM Digital Library, Connected Papers, Stack Overflow?',
+        options: ['IEEE Xplore (điện tử-viễn thông, KHMT, KT điện); ACM (KHMT, AI, KTPM, HTTT); Connected Papers (khám phá liên kết bài báo); Stack Overflow (diễn đàn giải đáp lỗi lập trình)', 'IEEE Xplore (y sinh); ACM (kinh tế); Connected Papers (tạo slide); Stack Overflow (lưu trữ ảnh)', 'IEEE Xplore (KHMT, AI); ACM (điện tử-viễn thông); Connected Papers (dịch thuật); Stack Overflow (vẽ sơ đồ)', 'Cả 4 công cụ đều chỉ dùng để tìm kiếm video bài giảng đại học'], correct: 0,
+        hint: 'IEEE gắn với Điện/Điện tử; ACM gắn với Computing (KHMT/KTPM/AI).',
+        explain: 'IEEE Xplore mạnh về điện tử–viễn thông, kỹ thuật điện, KHMT; ACM DL chuyên về KHMT, AI, KTPM, HTTT; Connected Papers vẽ đồ thị liên kết trích dẫn; Stack Overflow là diễn đàn hỏi đáp lỗi code.',
+        trap: 'Dễ nhầm phạm vi giữa IEEE Xplore và ACM Digital Library.',
+        source: 'Ch.5 tr.18, 25–26, 44' },
+      { id: 66, module: 'M5', level: 3, q: 'Trong Google Sheets, vùng A1:C5 gồm bao nhiêu ô? Và nếu A1=10, A2="DUT", A3=TRUE, A4=0, A5 để trống thì =COUNT(A1:A5) trả về số mấy?',
+        options: ['15 ô và kết quả bằng 2', '12 ô và kết quả bằng 2', '15 ô và kết quả bằng 4', '15 ô và kết quả bằng 1'], correct: 0,
+        hint: 'COUNT chỉ đếm ô chứa SỐ (tính cả số 0, không tính chữ, TRUE hay ô trống).',
+        explain: 'Vùng A1:C5 có 3 cột × 5 hàng = 15 ô. Hàm COUNT(A1:A5) chỉ đếm giá trị số là A1 (10) và A4 (0) → kết quả bằng 2.',
+        trap: 'Bẫy kép: nhầm COUNT với COUNTA (sẽ ra 4) hoặc bỏ sót số 0 (sẽ ra 1)!',
+        source: 'Ch.5 tr.30, 34, 38' },
+      { id: 67, module: 'M5', level: 3, q: 'Cho ô B1 chứa giá trị số 5 và ô A5 chứa chuỗi "Bách khoa". Công thức =INDIRECT("A" & B1) trong Google Sheets trả về gì?',
+        options: ['"Bách khoa" (tương đương =A5)', '"A5"', '#REF!', '5'], correct: 0,
+        hint: '"A" & B1 tạo ra chuỗi "A5", INDIRECT biến chuỗi đó thành tham chiếu ô A5.',
+        explain: 'Biểu thức "A" & B1 nối chuỗi thành "A5", sau đó hàm INDIRECT chuyển nó thành tham chiếu thực tế tới ô A5 và trả về giá trị "Bách khoa".',
+        trap: 'Rất nhiều thí sinh chọn "A5" (chỉ là kết quả của ="A"&B1 nếu không có INDIRECT).',
+        source: 'Ch.5 tr.34' },
+      { id: 68, module: 'M5', level: 3, q: 'Để (1) nhập dữ liệu thời gian thực từ một file Google Sheets khác qua URL, (2) áp dụng công thức cho cả cột từ 1 ô đầu, và (3) truy vấn lọc/sắp xếp kiểu SQL (select A, B where C>5 order by B desc), bộ 3 hàm tương ứng là?',
+        options: ['IMPORTRANGE — ARRAYFORMULA — QUERY', 'INDIRECT — ARRAYFORMULA — QUERY', 'VLOOKUP — SUMIF — UNIQUE', 'IMPORTRANGE — FILTER — SORT'], correct: 0,
+        hint: 'Lấy từ file khác = IMPORTRANGE; chạy cả mảng cột = ARRAYFORMULA; kiểu SQL = QUERY.',
+        explain: 'IMPORTRANGE lấy dữ liệu từ bảng tính khác qua URL; ARRAYFORMULA mở rộng công thức cho cả mảng/cột; QUERY thực hiện truy vấn lọc/sắp xếp kiểu SQL.',
+        trap: 'Dễ nhầm giữa IMPORTRANGE (xuyên file) và INDIRECT (tham chiếu gián tiếp).',
+        source: 'Ch.5 tr.34, 39' },
+      { id: 69, module: 'M5', level: 3, q: 'Trong thí nghiệm vật lý khảo sát quan hệ giữa điện áp U và dòng điện I đối chiếu với đường lý thuyết định luật Ohm (R = 5Ω), loại biểu đồ nào phù hợp nhất?',
+        options: ['Biểu đồ tán xạ (Scatter Plot)', 'Biểu đồ tròn (Pie Chart)', 'Biểu đồ cột (Column Chart)', 'Biểu đồ đường (Line Chart)'], correct: 0,
+        hint: 'Khảo sát tương quan giữa hai đại lượng số liên tục (U và I).',
+        explain: 'Scatter Plot (biểu đồ tán xạ) phù hợp nhất để khảo sát mối quan hệ/tương quan giữa 2 biến số thực nghiệm (U, I) và so sánh với đường lý thuyết.',
+        trap: 'Đừng nhầm với Line Chart (thường dùng cho chuỗi thời gian rời rạc).',
+        source: 'Ch.5 tr.40' },
+      { id: 70, module: 'M5', level: 4, q: 'Trên Google Sheets (Windows), tổ hợp phím nào ĐÚNG cho cả 4 thao tác: Mở Lịch sử phiên bản / Ẩn cột / Bỏ ẩn hàng / Chèn tham số gợi ý của hàm?',
+        options: ['Ctrl+Alt+Shift+H  |  Ctrl+Alt+0  |  Ctrl+Shift+9  |  Ctrl+Shift+A', 'Ctrl+H  |  Ctrl+Alt+9  |  Ctrl+Shift+0  |  Ctrl+Shift+A', 'Ctrl+Alt+Shift+H  |  Ctrl+Shift+0  |  Ctrl+Alt+9  |  Ctrl+Shift+E', 'Ctrl+Shift+H  |  Ctrl+Alt+0  |  Ctrl+Shift+9  |  Ctrl+Alt+A'], correct: 0,
+        hint: 'Số 0 = Cột, số 9 = Hàng; Alt = Ẩn, Shift = Bỏ ẩn.',
+        explain: 'Mở Lịch sử phiên bản: Ctrl+Alt+Shift+H; Ẩn cột: Ctrl+Alt+0; Bỏ ẩn hàng: Ctrl+Shift+9; Chèn tham số gợi ý của hàm: Ctrl+Shift+A.',
+        trap: 'Bẫy cực nặng ở cặp số 0 (Cột) ↔ 9 (Hàng) và Alt (Ẩn) ↔ Shift (Bỏ ẩn).',
+        source: 'Ch.5 tr.35–37' },
+      { id: 71, module: 'M5', level: 4, q: 'Trong công thức =IFERROR(VLOOKUP("SV99", A1:C10, 3, FALSE), "Không tìm thấy"), tham số FALSE mang ý nghĩa gì và IFERROR xử lý các lỗi nào?',
+        options: ['FALSE = tìm chính xác (exact match); IFERROR thay thế các lỗi công thức như #N/A, #DIV/0! bằng giá trị tự chọn', 'FALSE = tìm gần đúng (approximate match); IFERROR tự sửa lỗi cú pháp thiếu dấu ngoặc', 'FALSE = sắp xếp bảng giảm dần; IFERROR chỉ xử lý duy nhất lỗi #DIV/0!', 'FALSE = bỏ qua phân biệt chữ hoa/thường; IFERROR xóa dòng bị lỗi'], correct: 0,
+        hint: 'FALSE = 0 = khớp chính xác tuyệt đối.',
+        explain: 'Trong VLOOKUP, FALSE (hoặc 0) bắt buộc tìm chính xác. Hàm IFERROR bắt các lỗi tính toán/tra cứu (#N/A, #DIV/0!, #VALUE!, #REF!...) và trả về giá trị thay thế.',
+        trap: 'IFERROR không thể sửa lỗi cú pháp thiếu dấu ngoặc.',
+        source: 'Ch.5 tr.39' },
+      { id: 72, module: 'M5', level: 4, q: 'Khi lỗi driver webcam xảy ra trên Windows, cần kiểm tra cảnh báo ở công cụ nào; khi lỗi hệ điều hành do cập nhật gián đoạn dùng gì; và bước 2 trong quy trình 5 bước giải pháp số là?',
+        options: ['Device Manager — System Restore — Phân tích quy trình hiện tại', 'Task Manager — System Restore — Xác định nhu cầu', 'Device Manager — Registry Editor — Triển khai giải pháp', 'Control Panel — Disk Cleanup — Đánh giá hiệu quả'], correct: 0,
+        hint: 'Quản lý thiết bị/driver là Device Manager; khôi phục mốc hệ thống là System Restore.',
+        explain: 'Kiểm tra driver ở Device Manager; khôi phục Windows sau cập nhật lỗi bằng System Restore; bước 2 trong quy trình 5 bước giải pháp số là Phân tích quy trình hiện tại.',
+        trap: 'Nhiều người nhầm Device Manager với Task Manager.',
+        source: 'Ch.5 tr.13, 41' },
+
+      // ===== M6: Chương 6 - An toàn và An ninh số (14 câu) =====
+      { id: 73, module: 'M6', level: 1, q: 'Ba trụ cột của Tam giác CIA trong an toàn thông tin là gì?',
+        options: ['Confidentiality (Bảo mật), Integrity (Toàn vẹn), Availability (Sẵn sàng)', 'Confidentiality (Bảo mật), Integrity (Toàn vẹn), Anonymity (Ẩn danh)', 'Confidentiality (Bảo mật), Authenticity (Xác thực), Availability (Sẵn sàng)', 'Assurance (Đảm bảo), Integrity (Toàn vẹn), Availability (Sẵn sàng)'], correct: 0,
+        hint: 'C - I - A: Bảo mật – Toàn vẹn – Sẵn sàng.',
+        explain: 'Tam giác CIA gồm 3 trụ cột: Confidentiality (Bảo mật), Integrity (Toàn vẹn) và Availability (Sẵn sàng).',
+        trap: 'Đừng trộn lẫn Anonymity/Authenticity của AAA vào tam giác CIA.',
+        source: 'Ch.6 tr.9' },
+      { id: 74, module: 'M6', level: 1, q: 'Khác biệt cơ chế lây lan giữa Virus và Worm (Sâu mạng) là?',
+        options: ['Virus gắn vào tệp tin/ổ đĩa lưu trữ để lây lan; Worm tự phát tán qua mạng mà không cần tương tác người dùng', 'Worm gắn vào tệp tin để lây lan; Virus tự phát tán qua mạng không cần người dùng mở tệp', 'Cả Virus và Worm đều giống hệt Ransomware dùng để mã hóa tống tiền', 'Virus chỉ lây trên điện thoại; Worm chỉ lây trên máy chủ Linux'], correct: 0,
+        hint: 'Sâu mạng (Worm) tự bò qua mạng.',
+        explain: 'Virus cần ký sinh vào tệp tin/ổ đĩa để lây khi người dùng thực thi; Worm (Sâu mạng) có khả năng tự nhân bản và phát tán qua mạng mà không cần tương tác người dùng.',
+        trap: 'Bẫy đảo ngược cơ chế giữa Virus và Worm.',
+        source: 'Ch.6 tr.13' },
+      { id: 75, module: 'M6', level: 1, q: 'Ba hình thức lừa đảo giả mạo qua Email, SMS và mã QR dán đè lần lượt có tên gọi là?',
+        options: ['Email Phishing — Smishing — Quishing', 'Spoofing — Vishing — Quishing', 'Sniffing — Smishing — Phishing', 'Phishing — Vishing — Baiting'], correct: 0,
+        hint: 'SMS → Smishing; QR → Quishing.',
+        explain: 'Email Phishing (qua email), Smishing (SMS + Phishing) và Quishing (QR + Phishing). (Vishing là qua cuộc gọi thoại).',
+        trap: 'Đừng nhầm Smishing (tin nhắn SMS) với Vishing (gọi điện thoại).',
+        source: 'Ch.6 tr.15' },
+      { id: 76, module: 'M6', level: 2, q: '[BẪY ĐẶC THÙ SLIDE DUT!] Trong Tiêu chuẩn AAA trình bày tại Chương 6 (6_AnToanvaAnNinhSo.pdf tr.10), ba chữ A lần lượt là gì?',
+        options: ['Assurance (Đảm bảo) – Authenticity (Xác thực) – Anonymity (Ẩn danh)', 'Authentication – Authorization – Accounting', 'Availability – Authenticity – Accountability', 'Access – Audit – Authorization'], correct: 0,
+        hint: 'Slide DUT Ch.6 định nghĩa khác với mô hình AAA của hạ tầng mạng Cisco.',
+        explain: 'Theo slide 10 Ch.6 của DUT, AAA là: Assurance (Đảm bảo) – Authenticity (Xác thực) – Anonymity (Ẩn danh).',
+        trap: 'Bẫy cực hiểm: dân kỹ thuật thường phản xạ chọn ngay Authentication – Authorization – Accounting!',
+        source: 'Ch.6 tr.10' },
+      { id: 77, module: 'M6', level: 2, q: 'Theo Nghị định 13/2023 trích dẫn ở Chương 6, nhóm nào dưới đây chỉ chứa TOÀN BỘ Dữ liệu cá nhân NHẠY CẢM (không lẫn dữ liệu cơ bản)?',
+        options: ['Quan điểm chính trị, tình trạng sức khỏe, thông tin di truyền, dữ liệu khách hàng ngân hàng, dữ liệu vị trí', 'Số CMND/CCCD, tình trạng sức khỏe, thông tin di truyền, dữ liệu vị trí', 'Số điện thoại, quan điểm chính trị, dữ liệu khách hàng ngân hàng, tình trạng hôn nhân', 'Họ tên/ngày sinh, tôn giáo, đặc điểm sinh trắc học, tình trạng sức khỏe'], correct: 0,
+        hint: 'CCCD, số điện thoại, họ tên, ngày sinh, tình trạng hôn nhân là Dữ liệu CƠ BẢN.',
+        explain: 'Quan điểm chính trị, sức khỏe, di truyền, thông tin ngân hàng và dữ liệu vị trí đều là Dữ liệu cá nhân nhạy cảm. CCCD, SĐT, họ tên, tình trạng hôn nhân là Dữ liệu cơ bản.',
+        trap: 'Mọi người hay tưởng nhầm Số CCCD/CMND là dữ liệu nhạy cảm!',
+        source: 'Ch.6 tr.12' },
+      { id: 78, module: 'M6', level: 2, q: 'Nhận định nào phân biệt đúng giữa hai vụ tấn công lịch sử WannaCry (2017) và NotPetya (2017)?',
+        options: ['WannaCry là ransomware khai thác lỗ hổng EternalBlue (~4 tỷ USD); NotPetya ngụy trang ransomware nhưng bản chất là Wiper (mã hủy diệt dữ liệu), bắt nguồn từ phần mềm kế toán Ukraine (>10 tỷ USD)', 'NotPetya là ransomware (~4 tỷ USD); WannaCry là mã hủy diệt dữ liệu Wiper (>10 tỷ USD)', 'Cả hai đều chỉ tấn công thiết bị di động Android cá nhân', 'WannaCry và NotPetya đều do cùng một lỗi mất điện trung tâm dữ liệu gây ra'], correct: 0,
+        hint: 'NotPetya nguy hiểm và thiệt hại lớn hơn nhiều (>10 tỷ USD) vì bản chất là Wiper.',
+        explain: 'WannaCry (2017) là ransomware dùng EternalBlue (~4 tỷ USD). NotPetya (2017) giả dạng ransomware nhưng thực chất là Wiper xóa hủy dữ liệu, lây từ phần mềm kế toán Ukraine (>10 tỷ USD).',
+        trap: 'Dễ đảo thông tin thiệt hại giữa 4 tỷ và 10 tỷ USD.',
+        source: 'Ch.6 tr.14' },
+      { id: 79, module: 'M6', level: 2, q: 'Cuộc tấn công DDoS (qua botnet bão lưu lượng) đánh trực tiếp vào trụ cột nào của Tam giác CIA; còn Man-in-the-Middle (MitM) trên WiFi công cộng đe dọa trụ cột nào?',
+        options: ['DDoS → Availability (Sẵn sàng); MitM → Confidentiality & Integrity (Bảo mật & Toàn vẹn)', 'DDoS → Integrity (Toàn vẹn); MitM → Availability (Sẵn sàng)', 'DDoS → Confidentiality (Bảo mật); MitM → Availability (Sẵn sàng)', 'Cả DDoS và MitM đều chỉ đánh vào Anonymity'], correct: 0,
+        hint: 'DDoS làm sập hệ thống không truy cập được; MitM nghe lén và sửa dữ liệu truyền.',
+        explain: 'DDoS làm quá tải dịch vụ nên tấn công Availability (Sẵn sàng). MitM nghe lén/chặn sửa gói tin nên đe dọa Confidentiality & Integrity (Bảo mật & Toàn vẹn).',
+        trap: 'Dễ nhầm DDoS sang Integrity.',
+        source: 'Ch.6 tr.9, 17' },
+      { id: 80, module: 'M6', level: 3, q: 'Kẻ xấu cố tình để rơi chiếc USB ghi "Lương thưởng" cho nhân viên cắm thử; kẻ khác bám sát đi theo người có thẻ từ để lọt vào phòng máy chủ. Đây lần lượt là kỹ thuật Social Engineering nào?',
+        options: ['Baiting (nhử mồi) và Tailgating (bám đuôi)', 'Pretexting (dựng kịch bản) và Baiting (nhử mồi)', 'Quishing và Urgency', 'Smishing và Tailgating'], correct: 0,
+        hint: 'Để rơi USB là thả mồi; đi bám sát qua cửa thẻ từ là bám đuôi.',
+        explain: 'USB "Lương thưởng" kích thích tò mò là Baiting (nhử mồi). Đi sát theo người có thẻ để vào khu vực bảo mật là Tailgating (bám đuôi).',
+        trap: 'Đề hay đánh tráo Baiting với Pretexting.',
+        source: 'Ch.6 tr.18' },
+      { id: 81, module: 'M6', level: 3, q: 'Phương án sao lưu dữ liệu nào tuân thủ đúng Quy tắc 3-2-1 (slide 40 Chương 6)?',
+        options: ['Lưu 1 bản gốc trên laptop, 1 bản mã hóa trên ổ cứng ngoài hoặc NAS, và 1 bản tự đồng bộ trên Cloud ở trung tâm dữ liệu nơi khác', 'Lưu 3 bản sao ở 3 phân vùng khác nhau (ổ C, D, E) trên cùng 1 laptop', 'Lưu 2 bản trên USB và 1 bản trên ổ cứng ngoài, cả 3 cùng để trong ngăn kéo phòng làm việc', 'Chỉ cần 1 bản gốc trên máy tính và 1 bản trên Google Drive'], correct: 0,
+        hint: '3 bản — 2 loại phương tiện lưu trữ khác nhau — 1 bản khác địa điểm vật lý (off-site).',
+        explain: 'Quy tắc 3-2-1 đòi hỏi 3 bản dữ liệu, trên 2 loại thiết bị/phương tiện khác nhau và ít nhất 1 bản ở địa điểm khác (off-site như Cloud).',
+        trap: 'Lưu 3 bản cùng phòng hoặc cùng laptop không bảo vệ được trước hỏa hoạn/mất máy.',
+        source: 'Ch.6 tr.40' },
+      { id: 82, module: 'M6', level: 3, q: 'Điểm khác biệt trọng tâm giữa Luật An toàn thông tin mạng (2015) và Luật An ninh mạng (2018) theo slide Chương 6 là gì?',
+        options: ['Luật ATTT mạng (2015) thiên về kỹ thuật (toàn vẹn dữ liệu/hệ thống); Luật ANM (2018) thiên về chính trị – xã hội (an ninh quốc gia, trật tự xã hội)', 'Luật ATTT mạng (2015) thiên về chính trị – xã hội; Luật ANM (2018) chỉ quy định kỹ thuật mã hóa', 'Hai luật có nội dung giống hệt nhau, chỉ khác năm ban hành', 'Luật ATTT mạng chỉ áp dụng cho doanh nghiệp nước ngoài'], correct: 0,
+        hint: '2015 = Kỹ thuật hệ thống; 2018 = An ninh quốc gia & trật tự xã hội.',
+        explain: 'Theo slide Ch.6: Luật ATTT mạng (2015) thiên về kỹ thuật (toàn vẹn dữ liệu/hệ thống trước sự cố, mã độc); Luật ANM (2018) thiên về chính trị – xã hội (bảo vệ an ninh quốc gia, trật tự xã hội). (Lưu ý: slide Tổng quan cập nhật thêm Luật ANM 116/2025/QH15 hiệu lực 01/07/2026).',
+        trap: 'Đừng nhầm lẫn trọng tâm của 2 luật và lưu ý cập nhật Luật 116/2025/QH15 ở M0.',
+        source: 'Ch.6 tr.35; 0_TongQuanMonHoc.pdf tr.4' },
+      { id: 83, module: 'M6', level: 3, q: 'Khớp đúng 3 điều luật: Quyền bất khả xâm phạm đời sống riêng tư (Hiến pháp 2013) — Cấm thu thập/lưu giữ trái phép bí mật thư từ, điện thoại (Bộ luật Dân sự 2015) — Thu thập TTCN phải có sự đồng ý về phạm vi & mục đích (Luật ATTT mạng 2015)?',
+        options: ['Điều 21 — Điều 38 — Điều 17', 'Điều 38 — Điều 21 — Điều 17', 'Điều 21 — Điều 17 — Điều 38', 'Điều 16 — Điều 21 — Điều 8'], correct: 0,
+        hint: 'Hiến pháp 2013 = Điều 21; BLDS 2015 = Điều 38; Luật ATTT mạng 2015 = Điều 17.',
+        explain: 'Thứ tự chuẩn: Điều 21 (Hiến pháp 2013) — Điều 38 (Bộ luật Dân sự 2015) — Điều 17 (Luật ATTT mạng 2015).',
+        trap: 'Các con số 16, 17, 21, 38 rất dễ nhớ nhầm nếu không đối chiếu bảng.',
+        source: 'Ch.6 tr.34, 36' },
+      { id: 84, module: 'M6', level: 4, q: 'Khi đối chiếu quy tắc độ dài mật khẩu mạnh giữa Chương 3 và Chương 6, phương án nào đúng?',
+        options: ['Chương 3 ghi > 8 ký tự phức tạp; Chương 6 khuyến nghị mạnh hơn là ≥ 12 ký tự (hoa, thường, số, ký tự đặc biệt) kèm Password Manager và MFA qua Authenticator ưu tiên hơn SMS', 'Cả Chương 3 và Chương 6 đều thống nhất chỉ cần đúng 8 ký tự là an toàn', 'Chương 3 yêu cầu ≥ 16 ký tự; Chương 6 hạ xuống còn ≥ 6 ký tự', 'Chương 6 khuyến nghị dùng mã OTP qua SMS hơn ứng dụng Authenticator'], correct: 0,
+        hint: 'Ch.3: > 8 ký tự; Ch.6: ≥ 12 ký tự và ưu tiên Authenticator hơn SMS.',
+        explain: 'Ch.3 nêu > 8 ký tự phức tạp; Ch.6 nâng chuẩn khuyến nghị lên ≥ 12 ký tự kèm Password Manager và xác thực đa yếu tố (MFA) qua app Authenticator an toàn hơn SMS.',
+        trap: 'Nhiều bạn bỏ sót sự chênh lệch giữa > 8 ký tự (Ch.3) và ≥ 12 ký tự (Ch.6).',
+        source: 'Ch.3 tr.16; Ch.6 tr.24, 31' },
+      { id: 85, module: 'M6', level: 4, q: 'Trong 4 biện pháp chủ động bảo mật dữ liệu (slide 39), AES-256, Data Minimization, và RBAC lần lượt thuộc nhóm nào?',
+        options: ['Mã hóa dữ liệu — Thiết lập quyền riêng tư — Kiểm soát truy cập', 'Kiểm soát truy cập — Mã hóa dữ liệu — Thiết lập quyền riêng tư', 'Mã hóa dữ liệu — Sao lưu dữ liệu (DRP) — Kiểm soát truy cập', 'Thiết lập quyền riêng tư — Kiểm soát truy cập — Sao lưu dữ liệu (DRP)'], correct: 0,
+        hint: 'AES-256 = mã hóa; Minimization = thu thập tối thiểu (riêng tư); RBAC = phân quyền theo vai trò.',
+        explain: 'AES-256 thuộc Mã hóa dữ liệu; Data Minimization (giảm thiểu dữ liệu) thuộc Thiết lập quyền riêng tư; RBAC (Role-Based Access Control) thuộc Kiểm soát truy cập.',
+        trap: 'Đừng nhầm RBAC sang Sao lưu dữ liệu/DRP.',
+        source: 'Ch.6 tr.39' },
+      { id: 86, module: 'M6', level: 4, q: 'Dựa trên sơ đồ quy trình xử lý khi nghi ngờ rò rỉ dữ liệu (slide 41 Chương 6), đâu là thứ tự ĐÚNG của các bước được liệt kê?',
+        options: ['Xác định phạm vi (1) → Hiểu rõ bản chất (2) → Điều tra thủ phạm (3) → Phân tích tác động (5) → Ghi lại toàn bộ quá trình (6) → Đánh giá tổng thể rủi ro (7)', 'Xác định phạm vi (1) → Điều tra thủ phạm (2) → Hiểu rõ bản chất (3) → Phân tích tác động (4) → Đánh giá tổng thể rủi ro (5)', 'Ghi lại quá trình (1) → Xác định phạm vi (2) → Phân tích tác động (3) → Điều tra thủ phạm (4) → Đánh giá rủi ro (5)', 'Hiểu rõ bản chất (1) → Xác định phạm vi (2) → Đánh giá rủi ro (3) → Điều tra thủ phạm (4) → Ghi lại quá trình (5)'], correct: 0,
+        hint: 'Nhớ bẫy in ấn: trên sơ đồ slide gốc đánh số bị khuyết ô số 4!',
+        explain: 'Sơ đồ gốc ở Ch.6 tr.41 đánh số 1 → 2 → 3 → 5 → 6 → 7 (khuyết bước 4): Xác định phạm vi (1) → Hiểu rõ bản chất (2) → Điều tra thủ phạm (3) → Phân tích tác động (5) → Ghi lại toàn bộ quá trình (6) → Đánh giá tổng thể rủi ro (7).',
+        trap: 'Bẫy đặc thù từ lỗi đánh số trên slide gốc Ch.6 tr.41.',
+        source: 'Ch.6 tr.41' }
+    ];
+
+    /* =====================================================================
+       2. CHEAT SHEET DATA
+       ===================================================================== */
+    const CHEAT_SHEETS = [
+      {
+        title: '⚖️ Mốc hiệu lực Văn bản Pháp lý',
+        html: `<table class="cs-table">
+          <tr><th>Mốc ngày</th><th>Văn bản</th></tr>
+          <tr><td class="mono">01/07/2023</td><td>Nghị định 13/2023/NĐ-CP (Bảo vệ DLCN)</td></tr>
+          <tr><td class="mono">01/01/2026</td><td>Luật BVDLCN 91/2025/QH15</td></tr>
+          <tr><td class="mono">01/03/2026</td><td>Luật Trí tuệ nhân tạo (3 mức rủi ro, gắn nhãn AI, GD bắt buộc)</td></tr>
+          <tr><td class="mono">01/07/2026</td><td>Luật An ninh mạng 116/2025/QH15</td></tr>
+          <tr><td>Khác</td><td>QĐ 874/QĐ-BTTTT (4 quy tắc MXH); TT 02/2025/TT-BGDĐT</td></tr>
+        </table>`
+      },
+      {
+        title: '⚠️ Bẫy Khác Biệt Giữa Các Tài Liệu Gốc DUT',
+        html: `<table class="cs-table">
+          <tr><th>Chủ đề</th><th>Điểm khác biệt / Bẫy</th></tr>
+          <tr><td>Lịch thi</td><td>Tổng quan: 12 tuần (GK T6, CK T12) vs Đề cương: 17 tuần (GK T9, CK T17)</td></tr>
+          <tr><td>Mật khẩu</td><td>Ch.3: <code>&gt; 8 ký tự</code> vs Ch.6: <code>≥ 12 ký tự</code> + Password Manager + MFA</td></tr>
+          <tr><td>Luật ANM</td><td>Ch.6 nêu Luật ANM 2018 vs Tổng quan cập nhật 116/2025/QH15 (01/07/2026)</td></tr>
+          <tr><td>Mô hình AAA</td><td>Slide DUT Ch.6 tr.10: <strong>Assurance – Authenticity – Anonymity</strong> (khác mạng Cisco!)</td></tr>
+          <tr><td>Rò rỉ DL tr.41</td><td>Đánh số 1 → 2 → 3 → 5 → 6 → 7 (<strong>khuyết bước 4</strong>)</td></tr>
+          <tr><td>Ch.4 tr.17 vs 18</td><td>Tr.17 ghi "luôn chính xác tuyệt đối" mâu thuẫn cảnh báo ảo giác ở tr.18</td></tr>
+          <tr><td>An sinh số 5C</td><td>Có tên trong Tổng quan & Đề cương nhưng không có nội dung chi tiết trong PDF Ch.6</td></tr>
+        </table>`
+      },
+      {
+        title: '🔍 CRAAP, LATCH & 6 Thành phần Prompt',
+        html: `<table class="cs-table">
+          <tr><th>Khung</th><th>Thành phần</th></tr>
+          <tr><td><strong>CRAAP</strong></td><td>Currency (Thời sự), Relevance (Liên quan), Authority (Thẩm quyền), Accuracy (Chính xác), Purpose (Mục đích)</td></tr>
+          <tr><td><strong>LATCH</strong></td><td>Location (Vị trí), Alphabet (Bảng chữ cái), Time (Thời gian), Category (Phân loại), Hierarchy (Phân cấp)</td></tr>
+          <tr><td><strong>6 Prompt</strong></td><td>Role (Vai trò), Task (Nhiệm vụ), Details (Chi tiết), Context (Ngữ cảnh), Format & Style, Note (Lưu ý/giới hạn)</td></tr>
+          <tr><td><strong>5 Nguyên tắc AI</strong></td><td>Có mặt: <em>Layer Approach</em> (kết hợp theo lớp), <em>Cultural Bridge</em> (cầu nối ngữ cảnh)</td></tr>
+        </table>`
+      },
+      {
+        title: '©️ Creative Commons (CC) & 3 Mức Gắn Nhãn AI',
+        html: `<table class="cs-table">
+          <tr><th>Ký hiệu / Mức</th><th>Ý nghĩa</th></tr>
+          <tr><td><code>BY</code></td><td>Ghi công tác giả gốc</td></tr>
+          <tr><td><code>NC</code></td><td>Phi thương mại (cấm bán thu lợi nhuận)</td></tr>
+          <tr><td><code>ND</code></td><td>Không phái sinh (cấm cắt cúp/chỉnh sửa kể cả phi lợi nhuận!)</td></tr>
+          <tr><td><code>SA</code></td><td>Chia sẻ cùng giấy phép gốc</td></tr>
+          <tr><td>AI Support</td><td>Không yêu cầu gắn nhãn</td></tr>
+          <tr><td>AI Partial</td><td>Ghi chú mô tả (vd: "Hỗ trợ bởi AI")</td></tr>
+          <tr><td>Full AI</td><td>Đóng dấu watermark trực quan đè lên sản phẩm</td></tr>
+        </table>`
+      },
+      {
+        title: '📊 Phím Tắt Google Sheets & Mạng DNS/ipconfig',
+        html: `<table class="cs-table">
+          <tr><th>Thao tác</th><th>Phím tắt / Lệnh</th></tr>
+          <tr><td>F4 (lần 1→4)</td><td><code>$A$1 → A$1 → $A1 → A1</code></td></tr>
+          <tr><td>Lịch sử phiên bản</td><td><code>Ctrl+Alt+Shift+H</code></td></tr>
+          <tr><td>Chèn tham số hàm</td><td><code>Ctrl+Shift+A</code></td></tr>
+          <tr><td>Ẩn cột / Ẩn hàng</td><td><code>Ctrl+Alt+0</code> / <code>Ctrl+Alt+9</code></td></tr>
+          <tr><td>Bỏ ẩn cột / hàng</td><td><code>Ctrl+Shift+0</code> / <code>Ctrl+Shift+9</code></td></tr>
+          <tr><td>Google DNS</td><td><code>8.8.8.8 / 8.8.4.4</code></td></tr>
+          <tr><td>Cloudflare DNS</td><td><code>1.1.1.1 / 1.0.0.1</code></td></tr>
+          <tr><td>Làm mới IP</td><td><code>ipconfig /release</code> rồi <code>ipconfig /renew</code></td></tr>
+        </table>`
+      },
+      {
+        title: '🔐 CIA vs AAA, NĐ 13/2023 & Quy tắc 3-2-1',
+        html: `<table class="cs-table">
+          <tr><th>Khái niệm</th><th>Nội dung trọng tâm</th></tr>
+          <tr><td><strong>CIA</strong></td><td>Confidentiality (Bảo mật), Integrity (Toàn vẹn), Availability (Sẵn sàng)</td></tr>
+          <tr><td><strong>AAA (DUT Ch.6)</strong></td><td>Assurance (Đảm bảo), Authenticity (Xác thực), Anonymity (Ẩn danh)</td></tr>
+          <tr><td><strong>DLCN Cơ bản</strong></td><td>Họ tên, ngày sinh, giới tính, SĐT, <strong>Số CCCD/CMND</strong>, tình trạng hôn nhân</td></tr>
+          <tr><td><strong>DLCN Nhạy cảm</strong></td><td>Chính trị, sức khỏe, di truyền, sinh trắc học, ngân hàng, <strong>vị trí</strong></td></tr>
+          <tr><td><strong>Quy tắc 3-2-1</strong></td><td><strong>3</strong> bản sao • <strong>2</strong> loại phương tiện khác nhau • <strong>1</strong> bản khác địa điểm (Cloud)</td></tr>
+          <tr><td><strong>9 quy chuẩn Kent</strong></td><td>Có mục: <em>Giữ dung lượng các tệp đính kèm ở mức nhỏ nhất</em></td></tr>
+        </table>`
+      }
+    ];
+
+    /* =====================================================================
+       3. STATE & LOCALSTORAGE
+       ===================================================================== */
+    const STORAGE_KEY = 'dut_ai_quiz_arena_v1';
+    const defaultState = {
+      theme: 'dark',
+      sound: true,
+      streak: 0,
+      bestStreak: 0,
+      stats: {}, // { [qId]: { attempts: 0, correct: 0, lastCorrect: bool } }
+      wrongIds: [],
+      flaggedIds: [],
+      history: [] // { date, pkg, score, correct, total, grade }
+    };
+
+    let state = loadState();
+    let audioCtx = null;
+
+    // Active quiz session
+    let session = null;
+    let timerInterval = null;
+    let confirmCallback = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultState), ...parsed };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function playTone(type) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'correct') {
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.22);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.setValueAtTime(165, now + 0.1);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now); osc.stop(now + 0.24);
+        }
+      } catch (e) {}
+    }
+
+    /* =====================================================================
+       4. UTILITIES & SHUFFLING (SAFE {text, isCorrect} MAPPING)
+       ===================================================================== */
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function prepareQuestionItem(q, shuffleOpts = true) {
+      const wrapped = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correct }));
+      const opts = shuffleOpts ? shuffleArray(wrapped) : wrapped;
+      return { q, opts, selected: null, revealed: false, hintShown: false };
+    }
+
+    function switchView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + name);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.view === name);
+      });
+      if (name === 'dashboard') renderDashboard();
+      if (name === 'practice') updateConfigMatchInfo();
+      if (name === 'history') renderHistory();
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openExamModal() { document.getElementById('examModal').classList.add('open'); }
+    function openConfirm(title, msg, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMsg').textContent = msg;
+      confirmCallback = onOk;
+      document.getElementById('confirmModal').classList.add('open');
+    }
+    document.getElementById('confirmOkBtn').onclick = () => {
+      closeModal('confirmModal');
+      if (confirmCallback) { const cb = confirmCallback; confirmCallback = null; cb(); }
+    };
+
+    /* =====================================================================
+       5. DASHBOARD RENDERING
+       ===================================================================== */
+    function renderDashboard() {
+      const totalQ = QUESTIONS.length;
+      const attemptedIds = Object.keys(state.stats);
+      const doneCount = attemptedIds.length;
+      let totalAtt = 0, totalOk = 0;
+      attemptedIds.forEach(id => {
+        totalAtt += state.stats[id].attempts;
+        totalOk += state.stats[id].correct;
+      });
+      const acc = totalAtt ? Math.round((totalOk / totalAtt) * 100) : 0;
+
+      document.getElementById('dashboardStats').innerHTML = `
+        <div class="stat-box">
+          <div class="stat-label">Tổng câu hỏi</div>
+          <div class="stat-val">${totalQ}</div>
+          <div class="stat-sub">7 module (M0–M6)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Đã làm</div>
+          <div class="stat-val" style="color:#38BDF8">${doneCount}/${totalQ}</div>
+          <div class="stat-sub">${Math.round((doneCount / totalQ) * 100)}% hoàn thành</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Chính xác tổng</div>
+          <div class="stat-val" style="color:${acc >= 80 ? 'var(--correct)' : acc >= 50 ? 'var(--gold)' : 'var(--wrong)'}">${acc}%</div>
+          <div class="stat-sub">${totalOk}/${totalAtt} lượt trả lời đúng</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Câu sai cần ôn</div>
+          <div class="stat-val" style="color:var(--wrong)">${state.wrongIds.length}</div>
+          <div class="stat-sub">Tự gỡ khi đúng lại</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Đã đánh dấu cờ</div>
+          <div class="stat-val" style="color:var(--gold)">${state.flaggedIds.length}</div>
+          <div class="stat-sub">Câu hỏi quan trọng</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Chuỗi đúng (Streak)</div>
+          <div class="stat-val" style="color:var(--correct)">🔥 ${state.streak}</div>
+          <div class="stat-sub">Kỷ lục: ${state.bestStreak}</div>
+        </div>
+      `;
+
+      // Tower badges
+      const tWrap = document.getElementById('towerBadges');
+      tWrap.innerHTML = [1, 2, 3, 4].map(lv => {
+        const list = QUESTIONS.filter(q => q.level === lv);
+        const ok = list.filter(q => state.stats[q.id]?.lastCorrect).length;
+        return `<span class="badge ${LEVELS[lv].cls}">L${lv}: ${ok}/${list.length}</span>`;
+      }).join('');
+
+      const l4Count = QUESTIONS.filter(q => q.level === 4).length;
+      document.getElementById('bossCountBadge').textContent = `BẪY ĐỀ THI • ${l4Count} CÂU`;
+      document.getElementById('reviewCountBadge').innerHTML = `
+        <span class="badge" style="background:var(--wrong-soft);color:var(--wrong);">Sai: ${state.wrongIds.length}</span>
+        <span class="badge b-l3">Cờ: ${state.flaggedIds.length}</span>
+      `;
+
+      // Module bar chart
+      document.getElementById('chartModules').innerHTML = Object.keys(MODULES).map(m => {
+        const qs = QUESTIONS.filter(q => q.module === m);
+        let a = 0, c = 0;
+        qs.forEach(q => { if (state.stats[q.id]) { a += state.stats[q.id].attempts; c += state.stats[q.id].correct; } });
+        const pct = a ? Math.round((c / a) * 100) : 0;
+        const fillCls = pct >= 80 ? 'good' : pct >= 55 ? '' : a ? 'trap' : '';
+        return `<div class="bar-row">
+          <div class="bar-meta"><span><strong>${m}</strong> — ${MODULES[m]}</span><span class="mono">${pct}% (${qs.filter(q => state.stats[q.id]).length}/${qs.length})</span></div>
+          <div class="bar-track"><div class="bar-fill ${fillCls}" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+
+      // Level bar chart
+      document.getElementById('chartLevels').innerHTML = [1, 2, 3, 4].map(lv => {
+        const qs = QUESTIONS.filter(q => q.level === lv);
+        let a = 0, c = 0;
+        qs.forEach(q => { if (state.stats[q.id]) { a += state.stats[q.id].attempts; c += state.stats[q.id].correct; } });
+        const pct = a ? Math.round((c / a) * 100) : 0;
+        const fillCls = lv === 4 ? 'trap' : lv === 3 ? 'gold' : pct >= 80 ? 'good' : '';
+        return `<div class="bar-row">
+          <div class="bar-meta"><span><strong>${LEVELS[lv].label}</strong></span><span class="mono">${pct}% (${qs.filter(q => state.stats[q.id]).length}/${qs.length})</span></div>
+          <div class="bar-track"><div class="bar-fill ${fillCls}" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    /* =====================================================================
+       6. PRACTICE CONFIG
+       ===================================================================== */
+    const cfgSelectedModules = new Set(Object.keys(MODULES));
+    const cfgSelectedLevels = new Set([1, 2, 3, 4]);
+
+    function initPracticeConfig() {
+      document.getElementById('cfgModules').innerHTML = Object.keys(MODULES).map(m =>
+        `<button type="button" class="chip selected" data-mod="${m}">${m}: ${MODULES[m]}</button>`
+      ).join('');
+      document.querySelectorAll('#cfgModules .chip').forEach(btn => {
+        btn.onclick = () => {
+          const m = btn.dataset.mod;
+          if (cfgSelectedModules.has(m)) { cfgSelectedModules.delete(m); btn.classList.remove('selected'); }
+          else { cfgSelectedModules.add(m); btn.classList.add('selected'); }
+          updateConfigMatchInfo();
+        };
+      });
+
+      document.getElementById('cfgLevels').innerHTML = [1, 2, 3, 4].map(lv =>
+        `<button type="button" class="chip selected" data-lv="${lv}">${LEVELS[lv].label}</button>`
+      ).join('');
+      document.querySelectorAll('#cfgLevels .chip').forEach(btn => {
+        btn.onclick = () => {
+          const lv = Number(btn.dataset.lv);
+          if (cfgSelectedLevels.has(lv)) { cfgSelectedLevels.delete(lv); btn.classList.remove('selected'); }
+          else { cfgSelectedLevels.add(lv); btn.classList.add('selected'); }
+          updateConfigMatchInfo();
+        };
+      });
+      updateConfigMatchInfo();
+    }
+
+    function selectAllConfig(val) {
+      document.querySelectorAll('#cfgModules .chip').forEach(b => {
+        b.classList.toggle('selected', val);
+        if (val) cfgSelectedModules.add(b.dataset.mod); else cfgSelectedModules.delete(b.dataset.mod);
+      });
+      document.querySelectorAll('#cfgLevels .chip').forEach(b => {
+        b.classList.toggle('selected', val);
+        if (val) cfgSelectedLevels.add(Number(b.dataset.lv)); else cfgSelectedLevels.delete(Number(b.dataset.lv));
+      });
+      updateConfigMatchInfo();
+    }
+
+    function getFilteredConfigQuestions() {
+      return QUESTIONS.filter(q => cfgSelectedModules.has(q.module) && cfgSelectedLevels.has(q.level));
+    }
+
+    function updateConfigMatchInfo() {
+      const n = getFilteredConfigQuestions().length;
+      document.getElementById('cfgMatchInfo').textContent = `Hiện có ${n} câu hỏi phù hợp với bộ lọc.`;
+    }
+
+    /* =====================================================================
+       7. START MODES
+       ===================================================================== */
+    function launchSession(mode, label, qList, opts = {}) {
+      if (!qList.length) {
+        openConfirm('Không có câu hỏi', 'Chưa có câu hỏi nào phù hợp để bắt đầu chế độ này.', () => {});
+        return;
+      }
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      const shuffleO = opts.shuffleO !== false;
+      session = {
+        mode, // 'practice' | 'tower' | 'boss' | 'review' | 'exam'
+        label,
+        items: qList.map(q => prepareQuestionItem(q, shuffleO)),
+        idx: 0,
+        submitted: false,
+        secondsLeft: opts.minutes ? opts.minutes * 60 : 0,
+        totalSeconds: opts.minutes ? opts.minutes * 60 : 0,
+        pkgName: opts.pkgName || label
+      };
+
+      document.getElementById('tabQuiz').style.display = 'inline-block';
+      document.getElementById('quizActiveContainer').style.display = 'block';
+      document.getElementById('quizResultContainer').style.display = 'none';
+      switchView('quiz');
+
+      if (mode === 'exam' && session.secondsLeft > 0) {
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+          session.secondsLeft--;
+          updateTimerUI();
+          if (session.secondsLeft <= 0) {
+            clearInterval(timerInterval); timerInterval = null;
+            finishExam();
+          }
+        }, 1000);
+      } else {
+        document.getElementById('qTimer').style.display = 'none';
+      }
+
+      renderQuestion();
+    }
+
+    function updateTimerUI() {
+      const pill = document.getElementById('qTimer');
+      if (!session || session.mode !== 'exam') { pill.style.display = 'none'; return; }
+      pill.style.display = 'inline-block';
+      const m = String(Math.floor(session.secondsLeft / 60)).padStart(2, '0');
+      const s = String(session.secondsLeft % 60).padStart(2, '0');
+      pill.textContent = `⏱ ${m}:${s}`;
+      pill.classList.toggle('danger', session.secondsLeft <= 120);
+    }
+
+    function startTowerMode() {
+      const ordered = [...QUESTIONS].sort((a, b) => a.level - b.level || a.id - b.id);
+      launchSession('tower', 'Leo Tháp (L1 → L4)', ordered, { shuffleO: true });
+    }
+
+    function startBossMode() {
+      const l4 = shuffleArray(QUESTIONS.filter(q => q.level === 4));
+      launchSession('boss', 'Săn Bẫy Nặng Đô (L4)', l4, { shuffleO: true });
+    }
+
+    function startReviewWrongOrFlagged() {
+      const ids = new Set([...state.wrongIds, ...state.flaggedIds]);
+      const list = QUESTIONS.filter(q => ids.has(q.id));
+      if (!list.length) {
+        openConfirm('Trống', 'Tuyệt vời! Bạn hiện không có câu sai hay câu gắn cờ nào cần ôn lại.', () => {});
+        return;
+      }
+      launchSession('review', 'Ôn Câu Sai & Đánh Dấu', shuffleArray(list), { shuffleO: true });
+    }
+
+    function startCustomPractice() {
+      let list = getFilteredConfigQuestions();
+      if (!list.length) return;
+      const shuffleQ = document.getElementById('cfgShuffleQ').checked;
+      const shuffleO = document.getElementById('cfgShuffleO').checked;
+      const count = Number(document.getElementById('cfgCount').value);
+      if (shuffleQ) list = shuffleArray(list);
+      if (count < list.length) list = list.slice(0, count);
+      launchSession('practice', 'Luyện tập tùy chỉnh', list, { shuffleO });
+    }
+
+    function startExamMode(numQ, minutes) {
+      closeModal('examModal');
+      // Balanced sampling across modules
+      const mods = Object.keys(MODULES);
+      const buckets = {};
+      mods.forEach(m => { buckets[m] = shuffleArray(QUESTIONS.filter(q => q.module === m)); });
+      const picked = [];
+      let round = 0;
+      while (picked.length < numQ && round < 20) {
+        for (const m of mods) {
+          if (buckets[m].length && picked.length < numQ) picked.push(buckets[m].pop());
+        }
+        round++;
+      }
+      launchSession('exam', `Thi thử ${numQ} câu`, shuffleArray(picked), {
+        shuffleO: true,
+        minutes,
+        pkgName: `${numQ} câu / ${minutes} phút`
+      });
+    }
+
+    /* =====================================================================
+       8. QUIZ RENDER & INTERACTIONS
+       ===================================================================== */
+    function renderQuestion() {
+      if (!session) return;
+      const item = session.items[session.idx];
+      const q = item.q;
+      const isExam = session.mode === 'exam' && !session.submitted;
+
+      document.getElementById('qModeLabel').textContent = session.label;
+      document.getElementById('qModBadge').textContent = `${q.module}`;
+      const lvBadge = document.getElementById('qLvlBadge');
+      lvBadge.className = `badge ${LEVELS[q.level].cls}`;
+      lvBadge.textContent = LEVELS[q.level].label;
+      document.getElementById('qTrapLabel').style.display = q.level === 4 ? 'inline-flex' : 'none';
+
+      document.getElementById('qCounter').textContent = `${session.idx + 1} / ${session.items.length}`;
+      const pct = ((session.idx + 1) / session.items.length) * 100;
+      document.getElementById('qProgress').style.width = `${pct}%`;
+
+      document.getElementById('qText').textContent = `Câu ${session.idx + 1}: ${q.q}`;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('qOptions').innerHTML = item.opts.map((o, i) => {
+        let cls = 'opt-btn';
+        if (item.revealed) {
+          if (o.isCorrect) cls += ' correct';
+          else if (item.selected === i && !o.isCorrect) cls += ' wrong';
+        } else if (item.selected === i) {
+          cls += ' selected';
+        }
+        return `<button type="button" class="${cls}" onclick="selectOption(${i})" ${item.revealed ? 'disabled' : ''}>
+          <span class="opt-key">${letters[i]}</span>
+          <span>${o.text}</span>
+        </button>`;
+      }).join('');
+
+      // Hint
+      const hBox = document.getElementById('qHintBox');
+      if (item.hintShown && !isExam) {
+        hBox.style.display = 'block';
+        hBox.innerHTML = `💡 <strong>Gợi ý nhanh:</strong> ${q.hint}`;
+      } else {
+        hBox.style.display = 'none';
+      }
+      document.getElementById('btnHint').style.display = isExam ? 'none' : 'inline-flex';
+
+      // Flag button
+      const flagged = state.flaggedIds.includes(q.id);
+      const fBtn = document.getElementById('btnFlag');
+      fBtn.textContent = flagged ? '⚑ Đã đánh dấu (F)' : '⚑ Đánh dấu (F)';
+      fBtn.classList.toggle('btn-gold', flagged);
+
+      // Deep explanation box
+      const eBox = document.getElementById('qExplainBox');
+      if (item.revealed) {
+        const chosen = item.opts[item.selected];
+        const ok = chosen && chosen.isCorrect;
+        eBox.style.display = 'flex';
+        eBox.className = `explain-box ${ok ? 'is-correct' : 'is-wrong'}`;
+        eBox.innerHTML = `
+          <div style="font-weight:800;font-size:0.98rem;color:${ok ? 'var(--correct)' : 'var(--wrong)'}">
+            ${ok ? '✅ Chính xác! Xuất sắc!' : '❌ Chưa chính xác — xem kỹ giải thích dưới đây!'}
+          </div>
+          <div><strong>Giải thích chi tiết:</strong> ${q.explain}</div>
+          <div class="exp-trap"><strong>⚠️ Cảnh báo Bẫy:</strong> ${q.trap}</div>
+          <div class="exp-source">📄 Nguồn đối chiếu: ${q.source}</div>
+        `;
+      } else {
+        eBox.style.display = 'none';
+      }
+
+      // Buttons
+      document.getElementById('btnPrev').disabled = session.idx === 0;
+      const isLast = session.idx === session.items.length - 1;
+      document.getElementById('btnNext').textContent = isLast ? (isExam ? 'Kiểm tra lại' : 'Hoàn thành') : 'Câu tiếp →';
+      document.getElementById('btnSubmitExam').style.display = isExam ? 'inline-flex' : 'none';
+
+      renderNavGrid();
+    }
+
+    function recordAnswerStat(qId, isCorrect) {
+      if (!state.stats[qId]) state.stats[qId] = { attempts: 0, correct: 0, lastCorrect: false };
+      state.stats[qId].attempts++;
+      if (isCorrect) {
+        state.stats[qId].correct++;
+        state.stats[qId].lastCorrect = true;
+        state.streak++;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        // Remove from wrongIds if answered correctly again
+        state.wrongIds = state.wrongIds.filter(id => id !== qId);
+      } else {
+        state.stats[qId].lastCorrect = false;
+        state.streak = 0;
+        if (!state.wrongIds.includes(qId)) state.wrongIds.push(qId);
+      }
+      saveState();
+    }
+
+    function selectOption(optIdx) {
+      if (!session) return;
+      const item = session.items[session.idx];
+      if (item.revealed) return;
+      item.selected = optIdx;
+
+      if (session.mode === 'exam' && !session.submitted) {
+        renderQuestion();
+        return;
+      }
+
+      item.revealed = true;
+      const isCorrect = item.opts[optIdx].isCorrect;
+      playTone(isCorrect ? 'correct' : 'wrong');
+      recordAnswerStat(item.q.id, isCorrect);
+      renderQuestion();
+    }
+
+    function toggleHint() {
+      if (!session || session.mode === 'exam') return;
+      session.items[session.idx].hintShown = !session.items[session.idx].hintShown;
+      renderQuestion();
+    }
+
+    function toggleFlag() {
+      if (!session) return;
+      const qId = session.items[session.idx].q.id;
+      const i = state.flaggedIds.indexOf(qId);
+      if (i >= 0) state.flaggedIds.splice(i, 1);
+      else state.flaggedIds.push(qId);
+      saveState();
+      renderQuestion();
+    }
+
+    function navQuestion(delta) {
+      if (!session) return;
+      const next = session.idx + delta;
+      if (next < 0) return;
+      if (next >= session.items.length) {
+        if (session.mode === 'exam' && !session.submitted) confirmSubmitExam();
+        else switchView('dashboard');
+        return;
+      }
+      session.idx = next;
+      renderQuestion();
+    }
+
+    function jumpQuestion(i) {
+      if (!session) return;
+      session.idx = i;
+      renderQuestion();
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById('qNavGrid');
+      const isExam = session.mode === 'exam' && !session.submitted;
+      document.getElementById('qGridLegend').textContent = isExam
+        ? 'Xanh = Đã chọn • Trống = Chưa chọn • ⚑ = Gắn cờ'
+        : 'Xanh lá = Đúng • Đỏ = Sai • ⚑ = Gắn cờ';
+
+      grid.innerHTML = session.items.map((it, i) => {
+        let cls = 'q-num-btn';
+        if (i === session.idx) cls += ' current';
+        if (it.revealed) cls += it.opts[it.selected]?.isCorrect ? ' ok' : ' bad';
+        else if (it.selected !== null) cls += ' answered';
+        if (state.flaggedIds.includes(it.q.id)) cls += ' flagged';
+        return `<button type="button" class="${cls}" onclick="jumpQuestion(${i})">${i + 1}</button>`;
+      }).join('');
+    }
+
+    function confirmSubmitExam() {
+      const unanswered = session.items.filter(it => it.selected === null).length;
+      const msg = unanswered > 0
+        ? `Bạn còn ${unanswered} câu chưa chọn đáp án. Bạn có chắc muốn nộp bài ngay bây giờ?`
+        : 'Bạn đã chọn đủ tất cả câu hỏi. Nộp bài để xem điểm và lời giải chi tiết?';
+      openConfirm('Nộp bài thi thử', msg, finishExam);
+    }
+
+    function finishExam() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      session.submitted = true;
+      let correctCount = 0;
+      const modStats = {};
+      Object.keys(MODULES).forEach(m => { modStats[m] = { c: 0, t: 0 }; });
+
+      session.items.forEach(it => {
+        it.revealed = true;
+        const ok = it.selected !== null && it.opts[it.selected]?.isCorrect;
+        if (ok) correctCount++;
+        modStats[it.q.module].t++;
+        if (ok) modStats[it.q.module].c++;
+        if (it.selected !== null) recordAnswerStat(it.q.id, ok);
+      });
+
+      const total = session.items.length;
+      const score = Math.round((correctCount / total) * 1000) / 100; // /10
+      const grade = score >= 8.5 ? 'A (Xuất sắc)' : score >= 7.0 ? 'B (Khá)' : score >= 5.5 ? 'C (Trung bình)' : score >= 4.0 ? 'D (Yếu)' : 'F (Chưa đạt)';
+
+      state.history.unshift({
+        date: new Date().toLocaleString('vi-VN'),
+        pkg: session.pkgName,
+        score: score.toFixed(2),
+        correct: correctCount,
+        total,
+        grade: grade.split(' ')[0]
+      });
+      if (state.history.length > 30) state.history.pop();
+      saveState();
+
+      document.getElementById('quizActiveContainer').style.display = 'none';
+      const res = document.getElementById('quizResultContainer');
+      res.style.display = 'block';
+
+      const modBars = Object.keys(MODULES).filter(m => modStats[m].t > 0).map(m => {
+        const pct = Math.round((modStats[m].c / modStats[m].t) * 100);
+        return `<div class="bar-row">
+          <div class="bar-meta"><span><strong>${m}</strong> — ${MODULES[m]}</span><span class="mono">${modStats[m].c}/${modStats[m].t} (${pct}%)</span></div>
+          <div class="bar-track"><div class="bar-fill ${pct >= 80 ? 'good' : pct >= 50 ? 'gold' : 'trap'}" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+
+      const reviews = session.items.map((it, idx) => {
+        const ok = it.selected !== null && it.opts[it.selected]?.isCorrect;
+        const userAns = it.selected !== null ? it.opts[it.selected].text : '<em>(Bỏ trống)</em>';
+        const rightAns = it.opts.find(o => o.isCorrect).text;
+        return `<div class="review-item ${ok ? 'ok' : 'bad'}">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <span class="badge b-mod">${it.q.module} • L${it.q.level}</span>
+            <strong style="color:${ok ? 'var(--correct)' : 'var(--wrong)'}">${ok ? 'Đúng' : 'Sai'}</strong>
+          </div>
+          <div style="font-weight:600;margin-bottom:6px;">Câu ${idx + 1}: ${it.q.q}</div>
+          <div style="font-size:0.86rem;margin-bottom:4px;">Bạn chọn: ${userAns}</div>
+          ${!ok ? `<div style="font-size:0.86rem;color:var(--correct);margin-bottom:4px;">Đáp án đúng: <strong>${rightAns}</strong></div>` : ''}
+          <div style="font-size:0.85rem;color:var(--text-muted);margin-top:6px;">${it.q.explain}</div>
+          <div class="exp-trap" style="margin-top:6px;font-size:0.84rem;"><strong>Bẫy:</strong> ${it.q.trap}</div>
+          <div class="exp-source" style="margin-top:4px;">Nguồn: ${it.q.source}</div>
+        </div>`;
+      }).join('');
+
+      res.innerHTML = `
+        <div class="card" style="margin-bottom:16px;">
+          <div class="result-hero">
+            <div style="color:var(--text-muted);font-weight:700;margin-bottom:4px;">KẾT QUẢ THI THỬ (${session.pkgName})</div>
+            <div class="result-score">${score.toFixed(2)} / 10</div>
+            <div style="font-size:1.1rem;font-weight:700;margin-top:6px;">Xếp loại: ${grade} • Đúng ${correctCount}/${total} câu</div>
+            <div style="display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="openExamModal()">Thi lại gói khác</button>
+              <button class="btn" onclick="switchView('dashboard')">Về Tổng quan</button>
+            </div>
+          </div>
+          <div class="card-title">📊 Phân tích điểm mạnh / yếu theo Chương</div>
+          ${modBars}
+        </div>
+        <div class="card">
+          <div class="card-title">🔎 Xem lại toàn bộ bài thi & lời giải</div>
+          ${reviews}
+        </div>
+      `;
+    }
+
+    function exitQuizConfirm() {
+      openConfirm('Thoát phiên làm bài', 'Bạn có chắc muốn thoát phiên hiện tại về Tổng quan?', () => {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        document.getElementById('tabQuiz').style.display = 'none';
+        session = null;
+        switchView('dashboard');
+      });
+    }
+
+    /* =====================================================================
+       9. CHEAT SHEET & HISTORY
+       ===================================================================== */
+    function renderCheatSheet(list = CHEAT_SHEETS) {
+      const grid = document.getElementById('csGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-state">Không tìm thấy mục nào khớp từ khóa.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(c => `
+        <div class="card" style="box-shadow:none;background:var(--bg-elev);">
+          <div class="card-title" style="font-size:0.96rem;">${c.title}</div>
+          ${c.html}
+        </div>
+      `).join('');
+    }
+    function filterCheatSheet() {
+      const kw = document.getElementById('csSearch').value.trim().toLowerCase();
+      if (!kw) return renderCheatSheet(CHEAT_SHEETS);
+      const filtered = CHEAT_SHEETS.filter(c => (c.title + ' ' + c.html).toLowerCase().includes(kw));
+      renderCheatSheet(filtered);
+    }
+
+    function renderHistory() {
+      const wrap = document.getElementById('historyTableWrap');
+      if (!state.history.length) {
+        wrap.innerHTML = `<div class="empty-state">Chưa có lượt thi thử nào. Hãy vào Tổng quan → <strong>Thi Thử Cuối Kỳ</strong> để bắt đầu!</div>`;
+        return;
+      }
+      wrap.innerHTML = `<table class="cs-table">
+        <tr><th>Thời gian</th><th>Gói đề</th><th>Đúng</th><th>Điểm /10</th><th>Loại</th></tr>
+        ${state.history.map(h => `
+          <tr>
+            <td class="mono">${h.date}</td>
+            <td>${h.pkg}</td>
+            <td class="mono">${h.correct}/${h.total}</td>
+            <td class="mono" style="font-weight:800;color:var(--gold)">${h.score}</td>
+            <td><span class="badge ${h.grade === 'A' ? 'b-l1' : h.grade === 'B' ? 'b-l2' : h.grade === 'C' ? 'b-l3' : 'b-l4'}">${h.grade}</span></td>
+          </tr>
+        `).join('')}
+      </table>`;
+    }
+
+    function openResetModal() {
+      openConfirm('Đặt lại toàn bộ tiến độ?', 'Thao tác này sẽ xóa toàn bộ thống kê đúng/sai, câu đánh dấu cờ và lịch sử thi trong trình duyệt.', () => {
+        const keepTheme = state.theme;
+        const keepSound = state.sound;
+        state = structuredClone(defaultState);
+        state.theme = keepTheme;
+        state.sound = keepSound;
+        saveState();
+        renderHistory();
+        renderDashboard();
+      });
+    }
+
+    /* =====================================================================
+       10. THEME, SOUND, NAV & KEYBOARD SHORTCUTS
+       ===================================================================== */
+    function applyThemeAndSound() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('btnTheme').textContent = state.theme === 'dark' ? '☀️ Sáng' : '🌙 Tối';
+      document.getElementById('btnSound').textContent = state.sound ? '🔊 Âm: Bật' : '🔇 Âm: Tắt';
+    }
+
+    document.getElementById('btnTheme').onclick = () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState(); applyThemeAndSound();
+    };
+    document.getElementById('btnSound').onclick = () => {
+      state.sound = !state.sound;
+      saveState(); applyThemeAndSound();
+    };
+
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.onclick = () => switchView(tab.dataset.view);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('view-quiz').classList.contains('active')) return;
+      if (!session || session.submitted) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+      const k = e.key.toLowerCase();
+      if (['1', '2', '3', '4'].includes(k)) selectOption(Number(k) - 1);
+      else if (['a', 'b', 'c', 'd'].includes(k)) selectOption(k.charCodeAt(0) - 97);
+      else if (k === 'h') toggleHint();
+      else if (k === 'f') toggleFlag();
+      else if (k === 'arrowright' || k === 'enter') navQuestion(1);
+      else if (k === 'arrowleft') navQuestion(-1);
+    });
+
+    // Boot
+    applyThemeAndSound();
+    initPracticeConfig();
+    renderCheatSheet();
+    renderDashboard();
+  </script>
+</body>
+</html>
